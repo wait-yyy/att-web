@@ -42,12 +42,50 @@
     }
   }
 
+  const FAVICON_FALLBACK = { accent: '#4b7bec', accent2: '#84a7f8', accentFg: '#ffffff' };
+
+  function themeColorVar(style, name, fallback) {
+    const value = style ? style.getPropertyValue(name).trim() : '';
+    return /^#[0-9a-fA-F]{3,8}$/.test(value) ? value : fallback;
+  }
+
+  function buildBrandSvg(colors) {
+    return (
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
+      `<path d="M16 2.4 29.6 16 16 29.6 2.4 16Z" fill="${colors.accent}" stroke="${colors.accent}" stroke-width="1.4" stroke-linejoin="round"/>` +
+      `<path d="M16 2.4 29.6 16H16Z" fill="${colors.accent2}"/>` +
+      `<path d="M16 16h13.6L16 29.6Z" fill="${colors.accent}" opacity=".55"/>` +
+      `<path d="M16 2.4V29.6L2.4 16Z" fill="${colors.accentFg}" opacity=".18"/>` +
+      `<path d="M16 8.8 23.2 16 16 23.2 8.8 16Z" fill="none" stroke="${colors.accentFg}" stroke-width="1" opacity=".36" stroke-linejoin="round"/>` +
+      '</svg>'
+    );
+  }
+
+  // 浏览器标签页 favicon 跟随当前主题配色更新
+  function updateFavicon() {
+    const link = document.querySelector('link[rel="icon"]');
+    if (!link) return;
+    let style = null;
+    try {
+      style = getComputedStyle(document.body);
+    } catch (e) {
+      style = null;
+    }
+    const colors = {
+      accent: themeColorVar(style, '--accent', FAVICON_FALLBACK.accent),
+      accent2: themeColorVar(style, '--accent2', FAVICON_FALLBACK.accent2),
+      accentFg: themeColorVar(style, '--accent-fg', FAVICON_FALLBACK.accentFg),
+    };
+    link.setAttribute('href', `data:image/svg+xml;charset=utf-8,${encodeURIComponent(buildBrandSvg(colors))}`);
+  }
+
   function applyTheme(theme) {
     if (!THEMES.includes(theme)) theme = DEFAULT_THEME;
     document.body.setAttribute('data-theme', theme);
     // 让滚动条 / 原生控件跟随主题（浅色主题用浅色原生控件）
     document.documentElement.style.colorScheme = theme === 'light' ? 'light' : 'dark';
     storageSet(THEME_KEY, theme);
+    updateFavicon();
     // 同步主题选择控件
     const select = document.getElementById('themeSelect');
     if (select) select.value = theme;

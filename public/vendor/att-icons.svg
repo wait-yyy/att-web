@@ -11,12 +11,11 @@
   </defs>
 
   <symbol id="brand-mark" viewBox="0 0 32 32">
-    <rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/>
-    <g fill="none" style="stroke: var(--accent-fg, #fff)" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12.2 10.2 6.6 16l5.6 5.8"/>
-      <path d="M19.8 10.2 25.4 16l-5.6 5.8"/>
-      <path d="M17.9 8.7 14.1 23.3"/>
-    </g>
+    <path d="M16 2.4 29.6 16 16 29.6 2.4 16Z" style="fill: var(--accent, #4b7bec); stroke: var(--accent, #4b7bec)" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M16 2.4 29.6 16H16Z" style="fill: var(--accent2, #84a7f8)"/>
+    <path d="M16 16h13.6L16 29.6Z" style="fill: var(--accent, #4b7bec)" opacity=".55"/>
+    <path d="M16 2.4V29.6L2.4 16Z" style="fill: var(--accent-fg, #fff)" opacity=".18"/>
+    <path d="M16 8.8 23.2 16 16 23.2 8.8 16Z" fill="none" style="stroke: var(--accent-fg, #fff)" stroke-width="1" opacity=".36" stroke-linejoin="round"/>
   </symbol>
 
   <symbol id="flag-cn" viewBox="0 0 24 16">
