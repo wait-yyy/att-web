@@ -7,6 +7,7 @@ const globals = require('globals');
 // 这里显式列出共享全局名，避免 no-undef 误报；完整拆分 / 迁移 ES Module 可后续渐进完成。
 const sharedBrowserGlobals = {
   ACTIVITY_KEY: 'writable',
+  ATTIcons: 'readonly',
   CODE_TEMPLATE_LANGUAGE_NAMES: 'writable',
   CODE_TEMPLATE_STORAGE_KEY: 'writable',
   COUNTDOWN_KEY: 'writable',
@@ -177,6 +178,7 @@ const sharedBrowserGlobals = {
   setAIStatus: 'writable',
   setCodeTemplateStatus: 'writable',
   setHeatmapMetric: 'writable',
+  setIconLabel: 'readonly',
   setJudgeTests: 'writable',
   setLLMStatus: 'writable',
   setPanelPopped: 'writable',
@@ -209,6 +211,7 @@ const sharedBrowserGlobals = {
   updateCrawlTargetNotes: 'writable',
   updateLineNumbers: 'writable',
   updateProgressRing: 'writable',
+  uiIcon: 'readonly',
   validateLLMConfig: 'writable',
   wsRetryTimer: 'writable',
 };

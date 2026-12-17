@@ -147,7 +147,8 @@
     const button = $('btnQuizGenerate');
     if (button) {
       button.disabled = busy;
-      button.textContent = busy ? '生成中…' : '✨ 生成问答';
+      button.classList.toggle('is-busy', busy);
+      setIconLabel(button, busy ? 'loader-circle' : 'list-plus', busy ? '生成中…' : '生成问答');
     }
     panelEl()?.classList.toggle('busy', busy);
   }
@@ -257,7 +258,7 @@
     setSummary(sets);
     if (!sets.length) {
       const noun = current?.kind === 'ebook' ? '这本电子书' : '这个视频';
-      container.innerHTML = `<div class="quiz-empty">还没有为${noun}生成过问答。<br>选择范围后点击「✨ 生成问答」，生成的题目会保存在这里，方便随时回来复习。</div>`;
+      container.innerHTML = `<div class="quiz-empty">还没有为${noun}生成过问答。<br>选择范围后点击「生成问答」，生成的题目会保存在这里，方便随时回来复习。</div>`;
       return;
     }
     container.innerHTML = sets
@@ -274,23 +275,23 @@
           <div class="quiz-q"><span class="quiz-q-num">${index + 1}</span><span class="quiz-q-text">${esc(question.question)}</span></div>
           <div class="quiz-a-wrap${answerShown ? ' show' : ''}">
             <div class="quiz-a"><b>答案</b><span>${esc(question.answer)}</span></div>
-            ${question.hint ? `<div class="quiz-hint-line">💡 提示：${esc(question.hint)}</div>` : ''}
+            ${question.hint ? `<div class="quiz-hint-line"><span class="quiz-hint-icon">${uiIcon('lightbulb', 'ui-icon--sm')}</span><span>提示：${esc(question.hint)}</span></div>` : ''}
           </div>
           <div class="quiz-card-actions">
             <button type="button" class="quiz-chip-btn" data-quiz-action="reveal-answer" data-set-id="${esc(set.id)}" data-question-index="${index}">${answerShown ? '收起答案' : '显示答案'}</button>
-            <button type="button" class="quiz-chip-btn${question.mastered ? ' on' : ''}" data-quiz-action="toggle-mastered" data-set-id="${esc(set.id)}" data-question-index="${index}">${question.mastered ? '✓ 已记住' : '记住了'}</button>
+            <button type="button" class="quiz-chip-btn${question.mastered ? ' on' : ''}" data-quiz-action="toggle-mastered" data-set-id="${esc(set.id)}" data-question-index="${index}">${uiIcon('check', 'ui-icon--sm')}<span>${question.mastered ? '已记住' : '记住了'}</span></button>
           </div>
         </div>`;
           })
           .join('');
         return `<div class="quiz-set${collapsed ? ' collapsed' : ''}" data-set-id="${esc(set.id)}">
         <div class="quiz-set-head">
-          <button type="button" class="quiz-set-toggle" data-quiz-action="toggle-set" data-set-id="${esc(set.id)}" aria-expanded="${!collapsed}" title="${collapsed ? '展开' : '收起'}">${collapsed ? '▸' : '▾'}</button>
+          <button type="button" class="quiz-set-toggle" data-quiz-action="toggle-set" data-set-id="${esc(set.id)}" aria-expanded="${!collapsed}" title="${collapsed ? '展开' : '收起'}" aria-label="${collapsed ? '展开问答' : '收起问答'}">${uiIcon(collapsed ? 'chevron-right' : 'chevron-down', 'ui-icon--sm')}</button>
           <div class="quiz-set-meta">
             <div class="quiz-set-label">${esc(set.label || 'AI 问答')}</div>
             <div class="quiz-set-sub">${formatDateTime(set.createdAt)} · ${questions.length} 题 · 已记住 ${masteredCount}/${questions.length}</div>
           </div>
-          <button type="button" class="quiz-set-delete" data-quiz-action="delete-set" data-set-id="${esc(set.id)}" title="删除这组问答" aria-label="删除这组问答">🗑</button>
+          <button type="button" class="quiz-set-delete" data-quiz-action="delete-set" data-set-id="${esc(set.id)}" title="删除这组问答" aria-label="删除这组问答">${uiIcon('trash-2', 'ui-icon--sm')}</button>
         </div>
         <div class="quiz-set-body">
           ${

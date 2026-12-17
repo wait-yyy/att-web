@@ -292,23 +292,23 @@
       <span class="ptitle">${esc(problem.title)}</span>
       ${hint}
       <span class="lib-item-actions">
-        <button type="button" data-action="move-item" title="移动到文件夹">⇄</button>
+        <button type="button" data-action="move-item" title="移动到文件夹" aria-label="移动到文件夹">${uiIcon('folder-input', 'ui-icon--sm')}</button>
       </span>
     </div>`;
   }
 
   function ebookRowHtml(book, options = {}) {
     const active = window.ATTEbookReader?.getCurrentId?.() === book.id;
-    const icon = book.format === 'epub' ? '📖' : book.format === 'pdf' ? '📕' : '📄';
+    const icon = book.format === 'epub' ? 'book-open' : book.format === 'pdf' ? 'book-text' : 'file-text';
     const hint = options.folderHint ? `<span class="lib-item-hint">${esc(options.folderHint)}</span>` : '';
     return `<div class="ebook-item lib-item ${active ? 'active' : ''}" data-kind="ebook" data-id="${esc(book.id)}" draggable="true" tabindex="0" role="treeitem" title="${esc(book.title)}${book.author ? ' · ' + esc(book.author) : ''}">
-      <span class="ebook-icon">${icon}</span>
+      <span class="ebook-icon">${uiIcon(icon, 'ui-icon--sm')}</span>
       <span class="ebook-title">${esc(book.title)}</span>
       ${hint}
       <span class="ebook-format">${esc(book.format)}</span>
       <span class="lib-item-actions">
-        <button type="button" data-action="move-item" title="移动到文件夹">⇄</button>
-        <button type="button" data-action="delete-ebook" title="删除电子书">🗑</button>
+        <button type="button" data-action="move-item" title="移动到文件夹" aria-label="移动到文件夹">${uiIcon('folder-input', 'ui-icon--sm')}</button>
+        <button type="button" data-action="delete-ebook" title="删除电子书" aria-label="删除电子书">${uiIcon('trash-2', 'ui-icon--sm')}</button>
       </span>
     </div>`;
   }
@@ -322,14 +322,14 @@
         : '';
     const title = `${video.title}${video.size ? ' · ' + formatFileSize(video.size) : ''}`;
     return `<div class="video-item lib-item ${active ? 'active' : ''}" data-kind="video" data-id="${esc(video.id)}" draggable="true" tabindex="0" role="treeitem" title="${esc(title)}">
-      <span class="video-icon">🎬</span>
+      <span class="video-icon">${uiIcon('clapperboard', 'ui-icon--sm')}</span>
       <span class="video-title">${esc(video.title)}</span>
       ${hint}
       ${duration}
       <span class="video-format">${esc(video.format)}</span>
       <span class="lib-item-actions">
-        <button type="button" data-action="move-item" title="移动到文件夹">⇄</button>
-        <button type="button" data-action="delete-video" title="删除视频">🗑</button>
+        <button type="button" data-action="move-item" title="移动到文件夹" aria-label="移动到文件夹">${uiIcon('folder-input', 'ui-icon--sm')}</button>
+        <button type="button" data-action="delete-video" title="删除视频" aria-label="删除视频">${uiIcon('trash-2', 'ui-icon--sm')}</button>
       </span>
     </div>`;
   }
@@ -357,18 +357,22 @@
       ? '<span class="lib-builtin-tag" title="默认分类文件夹，不可删除">默认</span>'
       : '';
     const rowTitleFull = folder.builtin ? `默认分类「${folder.name}」· ${rowTitle}` : rowTitle;
+    const toggleMarkup = hasChildren
+      ? `<button class="lib-toggle" type="button" data-action="toggle-folder" aria-label="${collapsed ? '展开' : '收起'}文件夹">${uiIcon(collapsed ? 'chevron-right' : 'chevron-down', 'ui-icon--sm')}</button>`
+      : '<span class="lib-toggle lib-toggle--empty" aria-hidden="true"></span>';
+    const folderIcon = hasChildren && !collapsed ? 'folder-open' : 'folder';
     let html = `<div class="lib-group" data-group-folder="${esc(folder.id)}">
       <div class="lib-row ${selectedFolderId === folder.id ? 'selected' : ''} ${folder.builtin ? 'builtin' : ''}" data-folder-id="${esc(folder.id)}" role="treeitem" tabindex="0" aria-expanded="${!collapsed}" title="${esc(rowTitleFull)}">
-        <button class="lib-toggle" type="button" data-action="toggle-folder" aria-label="${collapsed ? '展开' : '收起'}文件夹">${hasChildren ? (collapsed ? '▸' : '▾') : '·'}</button>
-        <span class="lib-folder-icon">${collapsed ? '📁' : '📂'}</span>
+        ${toggleMarkup}
+        <span class="lib-folder-icon">${uiIcon(folderIcon, 'ui-icon--sm')}</span>
         <span class="lib-folder-name">${esc(folder.name)}</span>
         ${builtinTag}
         ${progressHtml}
         ${progressHtml ? '' : `<span class="lib-count" title="共 ${total} 项">${total}</span>`}
         <span class="lib-actions">
-          <button type="button" data-action="new-subfolder" title="新建子文件夹">＋</button>
-          <button type="button" data-action="rename-folder" title="重命名">✎</button>
-          ${folder.builtin ? '' : '<button type="button" data-action="delete-folder" title="删除文件夹">🗑</button>'}
+          <button type="button" data-action="new-subfolder" title="新建子文件夹" aria-label="新建子文件夹">${uiIcon('folder-plus', 'ui-icon--sm')}</button>
+          <button type="button" data-action="rename-folder" title="重命名" aria-label="重命名文件夹">${uiIcon('pencil', 'ui-icon--sm')}</button>
+          ${folder.builtin ? '' : `<button type="button" data-action="delete-folder" title="删除文件夹" aria-label="删除文件夹">${uiIcon('trash-2', 'ui-icon--sm')}</button>`}
         </span>
       </div>`;
     if (hasChildren) {
@@ -421,15 +425,15 @@
 
   function targetHintText() {
     if (!selectedFolderId || !folderById(selectedFolderId)) {
-      return '默认分类：题目 →「题目」，电子书 →「文件笔记」，视频 →「视频」';
+      return '题目存入「题目」，电子书存入「文件笔记」，视频存入「视频」';
     }
     const folder = folderById(selectedFolderId);
     if (folder.builtin) {
       const kindName = { problem: '题目', ebook: '电子书', video: '视频' }[folder.builtin];
       const other = { problem: '电子书和视频', ebook: '视频和题目', video: '题目和电子书' }[folder.builtin];
-      return `当前目标：📁 ${folder.name}（${kindName}会导入到这里；${other}仍按默认分类）`;
+      return `当前保存位置：${folder.name}（${kindName}会导入到这里；${other}仍按默认分类）`;
     }
-    return `当前目标：📁 ${folderPath(selectedFolderId) || '文件夹'}（题目、电子书和视频导入都会保存到这里）`;
+    return `当前保存位置：${folderPath(selectedFolderId) || '文件夹'}（题目、电子书和视频导入都会保存到这里）`;
   }
 
   function render() {
@@ -454,8 +458,8 @@
     const targetHint = $('libraryTargetHint');
     if (targetHint) {
       const hintText = targetHintText();
-      targetHint.textContent = hintText;
       targetHint.title = hintText;
+      targetHint.innerHTML = `${uiIcon('folder', 'ui-icon--sm')}<span>${esc(hintText)}</span>`;
     }
 
     const keyword = currentKeyword();
@@ -472,7 +476,7 @@
     if (!hasContent) {
       html += `<div class="lib-empty-hint">
         还没有题目、电子书或视频。<br>
-        点击上方 <b>＋ 新建文件夹</b> 创建自定义分类，再导入 <b>EPUB / PDF / TXT / Markdown / HTML</b> 电子书或 <b>MP4 / WebM / OGV / MOV</b> 视频；
+        点击上方 <b>新建文件夹</b> 创建自定义分类，再导入 <b>EPUB / PDF / TXT / Markdown / HTML</b> 电子书或 <b>MP4 / WebM / OGV / MOV</b> 视频；
         新爬取的题目会自动进入「题目」，你也可以把条目拖到自定义文件夹，或在「爬取」页直接指定保存文件夹。
       </div>`;
     }
@@ -645,11 +649,11 @@
       .map(({ folder, path }) => {
         const isDefault = folder.builtin === kind;
         return `<button type="button" class="move-option ${current === folder.id ? 'current' : ''}" data-move-folder="${esc(folder.id)}">
-      <span>${isDefault ? '⭐' : '📁'}</span><span class="move-path">${esc(path)}${isDefault ? '（默认分类）' : ''}</span>${current === folder.id ? '<span class="move-check">当前位置</span>' : ''}
+      <span class="move-icon">${uiIcon(isDefault ? 'star' : 'folder', 'ui-icon--sm')}</span><span class="move-path">${esc(path)}${isDefault ? '（默认分类）' : ''}</span>${current === folder.id ? `<span class="move-check">${uiIcon('check', 'ui-icon--sm')}<span>当前位置</span></span>` : ''}
     </button>`;
       })
       .join('');
-    html += `<button type="button" class="move-option" data-move-new="1"><span>＋</span><span class="move-path">新建文件夹并移动过去…</span></button>`;
+    html += `<button type="button" class="move-option" data-move-new="1"><span class="move-icon">${uiIcon('folder-plus', 'ui-icon--sm')}</span><span class="move-path">新建文件夹并移动过去…</span></button>`;
     list.innerHTML = html;
     overlay.classList.add('show');
     overlay.dataset.kind = kind;
@@ -749,10 +753,10 @@
     if (!files.length || importing) return;
     importing = true;
     const button = $('btnImportEbook');
-    const originalText = button?.textContent || '导入电子书';
     if (button) {
       button.disabled = true;
-      button.textContent = '导入中…';
+      button.classList.add('is-busy');
+      setIconLabel(button, 'loader-circle', '导入中…');
     }
     const requestedFolder = targetFolderId === undefined ? selectedFolderId : targetFolderId;
     const folderId =
@@ -766,7 +770,7 @@
           toast(`「${file.name}」不是支持的格式（仅支持 EPUB / PDF / TXT / MD / HTML）`, 'error');
           continue;
         }
-        if (button) button.textContent = `导入中 ${files.indexOf(file) + 1}/${files.length}`;
+        if (button) setIconLabel(button, 'loader-circle', `导入中 ${files.indexOf(file) + 1}/${files.length}`);
         try {
           const response = await fetch(`/api/ebooks?name=${encodeURIComponent(file.name)}`, {
             method: 'POST',
@@ -798,7 +802,8 @@
       importing = false;
       if (button) {
         button.disabled = false;
-        button.textContent = originalText;
+        button.classList.remove('is-busy');
+        setIconLabel(button, 'book-open', '导入电子书');
       }
     }
   }
@@ -921,10 +926,10 @@
     if (!files.length || importingVideo) return;
     importingVideo = true;
     const button = $('btnImportVideo');
-    const originalText = button?.textContent || '导入视频';
     if (button) {
       button.disabled = true;
-      button.textContent = '上传中…';
+      button.classList.add('is-busy');
+      setIconLabel(button, 'loader-circle', '上传中…');
     }
     const requestedFolder = targetFolderId === undefined ? selectedFolderId : targetFolderId;
     const folderId =
@@ -939,10 +944,10 @@
           continue;
         }
         const label = `上传中 ${files.indexOf(file) + 1}/${files.length}`;
-        if (button) button.textContent = label;
+        if (button) setIconLabel(button, 'loader-circle', label);
         try {
           const video = await uploadVideoFile(file, (ratio) => {
-            if (button) button.textContent = `${label} · ${Math.round(ratio * 100)}%`;
+            if (button) setIconLabel(button, 'loader-circle', `${label} · ${Math.round(ratio * 100)}%`);
           });
           videos = [video, ...videos.filter((item) => item.id !== video.id)];
           if (folderId) {
@@ -964,7 +969,8 @@
       importingVideo = false;
       if (button) {
         button.disabled = false;
-        button.textContent = originalText;
+        button.classList.remove('is-busy');
+        setIconLabel(button, 'clapperboard', '导入视频');
       }
     }
   }

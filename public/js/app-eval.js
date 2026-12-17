@@ -33,7 +33,7 @@ function connectWS() {
         wsRetryTimer = null;
       }
       setWSStatus('online', '已连接');
-      document.getElementById('wsHint').style.display = 'none';
+      document.getElementById('wsHint').classList.remove('is-visible');
       showToast('评测服务已连接', 'success');
       if (localStorage.getItem(llmFields.apiKey.storage) !== null) syncLLMConfig(getLLMConfig(true));
     };
@@ -47,7 +47,7 @@ function connectWS() {
       window.TranslateMode?.onDisconnected?.();
       window.UILanguage?.onDisconnected?.();
       setWSStatus('offline', '未连接');
-      document.getElementById('wsHint').style.display = 'inline';
+      document.getElementById('wsHint').classList.add('is-visible');
       // 自动重试
       if (!wsRetryTimer) {
         wsRetryTimer = setInterval(() => {
@@ -59,7 +59,7 @@ function connectWS() {
       if (state.ws !== socket) return;
       state.wsConnected = false;
       setWSStatus('offline', '连接失败');
-      document.getElementById('wsHint').style.display = 'inline';
+      document.getElementById('wsHint').classList.add('is-visible');
     };
     socket.onmessage = (event) => {
       if (state.ws !== socket) return;
@@ -74,7 +74,7 @@ function connectWS() {
     };
   } catch (e) {
     setWSStatus('offline', '地址无效');
-    document.getElementById('wsHint').style.display = 'inline';
+    document.getElementById('wsHint').classList.add('is-visible');
   }
 }
 

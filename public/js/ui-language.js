@@ -68,7 +68,8 @@
   function setLangButtonProgress(text) {
     const btn = $('btnUiLanguage');
     if (!btn) return;
-    btn.textContent = text || '🈶 界面语言';
+    btn.classList.toggle('is-busy', Boolean(text));
+    setIconLabel(btn, text ? 'loader-circle' : 'languages', text || '界面语言');
   }
 
   function syncLangOptionState() {
@@ -251,7 +252,7 @@
       // 用户已切回其他语言时，只入缓存不应用，避免覆盖界面
       if (uiLang.currentLang !== lang) return;
       done += chunk.length;
-      setLangButtonProgress(`🈶 翻译中 ${Math.min(done, total)}/${total}`);
+      setLangButtonProgress(`翻译中 ${Math.min(done, total)}/${total}`);
       setLangStatus(`正在翻译界面… ${Math.min(done, total)} / ${total}`, 'yellow');
       applyDictionaryToDOM();
     };
@@ -339,7 +340,7 @@
         return;
       }
       setLangStatus('正在翻译界面…', 'yellow');
-      setLangButtonProgress('🈶 翻译中…');
+      setLangButtonProgress('翻译中…');
       restoreOriginalUI();
       localStorage.setItem('att-ui-lang', lang);
       let existing = uiLang.dictionaries.get(lang);

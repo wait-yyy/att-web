@@ -125,21 +125,22 @@
     const showUpdate = hasVisibleUpdate(lastResult) || desktopReady || desktopDownloading || desktopInstalling;
     button.classList.toggle('has-update', showUpdate);
     button.disabled = checking || desktopInstalling;
+    button.classList.toggle('is-busy', checking || desktopInstalling || desktopDownloading);
     if (desktopInstalling) {
-      button.textContent = '⏳ 正在安装更新…';
+      setIconLabel(button, 'loader-circle', '正在安装更新…');
       button.title = '正在重启并安装更新';
     } else if (desktopReady) {
-      button.textContent = `⏻ 重启更新 ${formatVersion(desktopState.version)}`;
+      setIconLabel(button, 'power', `重启更新 ${formatVersion(desktopState.version)}`);
       button.title = `新版本 ${formatVersion(desktopState.version)} 已下载，点击查看或立即重启更新`;
     } else if (desktopDownloading) {
       const percent = Number.isFinite(desktopState.percent) ? ` ${desktopState.percent}%` : '';
-      button.textContent = `⬇ 下载更新中${percent}`;
+      setIconLabel(button, 'loader-circle', `下载更新中${percent}`);
       button.title = '新版本正在后台下载，完成后可重启安装';
     } else if (showUpdate) {
-      button.textContent = `⬆ 有新版本 ${formatVersion(lastResult.latestVersion)}`;
+      setIconLabel(button, 'circle-arrow-up', `有新版本 ${formatVersion(lastResult.latestVersion)}`);
       button.title = `发现新版本 ${formatVersion(lastResult.latestVersion)}，点击查看更新内容`;
     } else {
-      button.textContent = checking ? '检查中…' : '检查更新';
+      setIconLabel(button, checking ? 'loader-circle' : 'refresh-cw', checking ? '检查中…' : '检查更新');
       button.title = '检查是否有新版本';
     }
   }
@@ -148,7 +149,8 @@
     const button = $('btnAboutUpdateCheck');
     if (!button) return;
     button.disabled = checking;
-    button.textContent = checking ? '检查中…' : '检查更新';
+    button.classList.toggle('is-busy', checking);
+    setIconLabel(button, checking ? 'loader-circle' : 'refresh-cw', checking ? '检查中…' : '检查更新');
   }
 
   function setChecking(value) {
@@ -231,7 +233,11 @@
     statusEl.dataset.tone = tone;
     installBtn.hidden = !canInstall;
     installBtn.disabled = desktopState.status === 'installing';
-    installBtn.textContent = desktopState.status === 'installing' ? '正在安装…' : '立即重启更新';
+    setIconLabel(
+      installBtn,
+      desktopState.status === 'installing' ? 'loader-circle' : 'power',
+      desktopState.status === 'installing' ? '正在安装…' : '立即重启更新',
+    );
     if (downloadBtn) {
       const secondary = desktopState.status === 'ready' || desktopState.status === 'downloading';
       downloadBtn.classList.toggle('btn-primary', !secondary);
@@ -410,7 +416,11 @@
     }
     if (primary && /^https?:\/\//i.test(String(primary.url))) {
       download.href = primary.url;
-      download.textContent = primary.label;
+      setIconLabel(
+        download,
+        primary.url.includes('github.com') && primary.label.includes('GitHub') ? 'external-link' : 'download',
+        primary.label,
+      );
       download.hidden = false;
     } else {
       download.hidden = true;

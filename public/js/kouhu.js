@@ -99,8 +99,10 @@
 
   function setBusy(busy) {
     state.busy = busy;
-    $('btnKouhuGenerate').disabled = busy;
-    $('btnKouhuGenerate').textContent = busy ? '生成中…' : '按口述生成';
+    const button = $('btnKouhuGenerate');
+    button.disabled = busy;
+    button.classList.toggle('is-busy', busy);
+    setIconLabel(button, busy ? 'loader-circle' : 'file-code', busy ? '生成中…' : '按口述生成');
   }
 
   function setPreview(result) {
