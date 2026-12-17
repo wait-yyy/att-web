@@ -35,8 +35,8 @@
   function problemSourceHTML(problem, isEn) {
     const url = String(problem?.source_url ?? '').trim();
     if (!/^https?:\/\//i.test(url)) return '';
-    const label = isEn ? 'Original problem ↗' : '原题链接 ↗';
-    return `<div class="problem-source"><a class="problem-source-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(url)}">${label}</a></div>`;
+    const label = isEn ? 'Original problem' : '原题链接';
+    return `<div class="problem-source"><a class="problem-source-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(url)}"><span>${label}</span>${uiIcon('external-link', 'ui-icon--sm')}</a></div>`;
   }
 
   // ===== 题面翻译器 =====
@@ -92,7 +92,8 @@
     const button = $('btnTranslateProblem');
     if (button) {
       button.disabled = busy;
-      button.textContent = busy ? '翻译中…' : cached ? '重新翻译' : '翻译题面';
+      button.classList.toggle('is-busy', busy);
+      setIconLabel(button, busy ? 'loader-circle' : 'languages', busy ? '翻译中…' : cached ? '重新翻译' : '翻译题面');
     }
   }
 
@@ -143,6 +144,7 @@
       (request) => request.problemId === problem.id && request.targetLang === target,
     );
     const toggleText = state.showTranslation ? '查看原文' : '查看译文';
+    const translateLabel = busy ? '翻译中…' : cached ? '重新翻译' : '翻译题面';
 
     desc.innerHTML = `
       <div class="translate-toolbar">
@@ -155,9 +157,9 @@
           <option value="en">Translate to English</option>
         </select>
         <button class="btn btn-ghost btn-sm" id="btnTranslateProblem" ${busy ? 'disabled' : ''}>
-          ${busy ? '翻译中…' : cached ? '重新翻译' : '翻译题面'}
+          ${uiIcon(busy ? 'loader-circle' : 'languages', 'ui-icon--sm')}<span class="btn-label">${translateLabel}</span>
         </button>
-        ${cached ? `<button class="btn btn-ghost btn-sm" id="btnToggleTranslation">${toggleText}</button>` : ''}
+        ${cached ? `<button class="btn btn-ghost btn-sm" id="btnToggleTranslation">${uiIcon('eye', 'ui-icon--sm')}<span class="btn-label">${toggleText}</span></button>` : ''}
         <span class="translate-status" id="translateStatus" style="color:var(--${state.translateTone})">${escapeHtml(state.translateStatus)}</span>
       </div>
       ${problemDescriptionHTML(view, target, state.showTranslation)}
@@ -352,7 +354,8 @@
     if (!button) return;
     const busy = state.textTranslateRequests.size > 0;
     button.disabled = busy;
-    button.textContent = busy ? '翻译中…' : '翻译';
+    button.classList.toggle('is-busy', busy);
+    setIconLabel(button, busy ? 'loader-circle' : 'languages', busy ? '翻译中…' : '翻译');
   }
 
   function setupLanguageTranslator() {

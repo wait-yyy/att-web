@@ -34,6 +34,11 @@ function currentCrawlTarget() {
   return { id: fallback, label: crawlTargetLabel(fallback) };
 }
 
+function crawlTargetNoteHtml() {
+  const label = crawlTargetLabel(currentCrawlTarget().id);
+  return `<span class="crawl-target-note">${uiIcon('folder', 'ui-icon--sm')}<span>保存到：${escapeHtml(label)}</span></span>`;
+}
+
 function updateCrawlTargetHint() {
   const select = document.getElementById('crawlTargetFolder');
   const hint = document.getElementById('crawlTargetHint');
@@ -52,7 +57,7 @@ function updateCrawlTargetHint() {
 function updateCrawlTargetNotes() {
   const label = crawlTargetLabel(currentCrawlTarget().id);
   document.querySelectorAll('.crawl-target-note').forEach((el) => {
-    el.textContent = `保存到：📁 ${label}`;
+    el.innerHTML = `${uiIcon('folder', 'ui-icon--sm')}<span>保存到：${escapeHtml(label)}</span>`;
   });
 }
 
@@ -66,10 +71,10 @@ function refreshCrawlFolderSelect(preferredId) {
   if (!target) target = defaultId || null;
   const options = folders.map((folder) => {
     const isDefault = folder.builtin === 'problem';
-    const indent = folder.depth > 0 ? `${'　'.repeat(folder.depth)}└ ` : '';
-    return `<option value="${escapeAttr(folder.id)}">${isDefault ? '⭐ ' : ''}📁 ${escapeHtml(indent + folder.path)}${isDefault ? '（默认分类）' : ''}</option>`;
+    const indent = folder.depth > 0 ? '　'.repeat(folder.depth) : '';
+    return `<option value="${escapeAttr(folder.id)}">${escapeHtml(indent + folder.path)}${isDefault ? '（默认分类）' : ''}</option>`;
   });
-  options.push(`<option value="${CRAWL_NEW_FOLDER_VALUE}">＋ 新建文件夹…</option>`);
+  options.push(`<option value="${CRAWL_NEW_FOLDER_VALUE}">新建文件夹…</option>`);
   select.innerHTML = options.join('');
   select.value = target || '';
   try {
@@ -226,10 +231,10 @@ function handleAIMessage(msg) {
     if (request.problem === crawledProblem) {
       agentGeneratedTests = judgeTests;
       document.getElementById('crawlActions').innerHTML =
-        `<button type="button" class="btn btn-green" data-crawl-action="add">加入题库（${judgeTests.length} 组用例）</button>
-         <span class="crawl-target-note">保存到：📁 ${escapeHtml(crawlTargetLabel(getCrawlTargetFolderId()))}</span>`;
+        `<button type="button" class="btn btn-green" data-crawl-action="add">${uiIcon('plus', 'ui-icon--sm')}<span class="btn-label">加入题库（${judgeTests.length} 组用例）</span></button>
+         ${crawlTargetNoteHtml()}`;
       document.getElementById('agentActions').innerHTML =
-        '<button type="button" class="btn btn-ghost" data-crawl-action="ai">重新生成</button>';
+        `<button type="button" class="btn btn-ghost" data-crawl-action="ai">${uiIcon('bot', 'ui-icon--sm')}<span class="btn-label">重新生成</span></button>`;
     }
     setAIStatus(
       request,
@@ -321,8 +326,8 @@ function displayCrawlResult(msg) {
     const existing = state.problems.find((p) => p.source_url === msg.source_url);
     const folderInfo = window.ATTLibrary?.getProblemFolder?.(existing.id);
     const folderLabel = folderInfo?.path || '未分类';
-    actions.innerHTML = `<span class="crawl-existing-note">该题已在题库中 · 当前文件夹：📁 ${escapeHtml(folderLabel)}</span>
-      <button type="button" class="btn btn-ghost" data-crawl-action="open-existing" data-id="${existing.id}">打开该题</button>`;
+    actions.innerHTML = `<span class="crawl-existing-note">${uiIcon('folder', 'ui-icon--sm')}<span>该题已在题库中 · 当前文件夹：${escapeHtml(folderLabel)}</span></span>
+      <button type="button" class="btn btn-ghost" data-crawl-action="open-existing" data-id="${existing.id}">${uiIcon('arrow-up-right', 'ui-icon--sm')}<span class="btn-label">打开该题</span></button>`;
     return;
   }
   const usedIds = new Set(state.problems.map((p) => p.id));
@@ -336,9 +341,9 @@ function displayCrawlResult(msg) {
   if (msg.tests && msg.tests.length > 0) {
     // 已带样例（如洛谷官方样例）
     agentGeneratedTests = [];
-    actions.innerHTML = `<button type="button" class="btn btn-green" data-crawl-action="add">加入题库 (${msg.tests.length} 组用例)</button>
-      <button type="button" class="btn btn-ghost" data-crawl-action="ai">AI 补充造数据</button>
-      <span class="crawl-target-note">保存到：📁 ${escapeHtml(crawlTargetLabel(getCrawlTargetFolderId()))}</span>`;
+    actions.innerHTML = `<button type="button" class="btn btn-green" data-crawl-action="add">${uiIcon('plus', 'ui-icon--sm')}<span class="btn-label">加入题库（${msg.tests.length} 组用例）</span></button>
+      <button type="button" class="btn btn-ghost" data-crawl-action="ai">${uiIcon('bot', 'ui-icon--sm')}<span class="btn-label">AI 补充造数据</span></button>
+      ${crawlTargetNoteHtml()}`;
     agentSection.style.display = 'block';
     const status = document.getElementById('agentStatus');
     status.textContent = alreadyGenerating ? 'AI 正在生成测试数据…' : '已含官方样例，可直接加入题库';
@@ -346,8 +351,8 @@ function displayCrawlResult(msg) {
     document.getElementById('agentActions').innerHTML = '';
   } else {
     // 无样例 → 自动触发 AI 造数据（Codeforces 常见）
-    actions.innerHTML = `<button type="button" class="btn btn-ghost" data-crawl-action="ai" title="手动重新生成">手动 AI 造数据</button>
-      <span class="crawl-target-note">保存到：📁 ${escapeHtml(crawlTargetLabel(getCrawlTargetFolderId()))}</span>`;
+    actions.innerHTML = `<button type="button" class="btn btn-ghost" data-crawl-action="ai" title="手动重新生成">${uiIcon('bot', 'ui-icon--sm')}<span class="btn-label">手动 AI 造数据</span></button>
+      ${crawlTargetNoteHtml()}`;
     agentSection.style.display = 'block';
     const status = document.getElementById('agentStatus');
     status.textContent = '该题无自带样例';
@@ -395,7 +400,8 @@ function updateBatchCard(index) {
   if (button) {
     const busy = item.status === 'generating' || item.status === 'queued';
     button.disabled = busy;
-    button.textContent =
+    button.classList.toggle('is-busy', busy);
+    const label =
       item.status === 'generating'
         ? '生成中…'
         : item.status === 'queued'
@@ -405,6 +411,7 @@ function updateBatchCard(index) {
             : item.status === 'error'
               ? '重试'
               : 'AI 造数据';
+    setIconLabel(button, busy ? 'loader-circle' : 'bot', label);
   }
 }
 
@@ -419,9 +426,9 @@ function renderBatchActions() {
   else if (done === total) label = '全部重新生成（AI）';
   else if (done > 0) label = `AI 造数据（剩余 ${total - done} 题）`;
   else label = `AI 造数据（${total} 题）`;
-  actions.innerHTML = `<button type="button" class="btn btn-green" data-crawl-action="add-batch">全部加入题库</button>
-    <button type="button" class="btn btn-ghost" data-crawl-action="ai-batch" ${active ? 'disabled' : ''}>${label}</button>
-    <span class="crawl-target-note">保存到：📁 ${escapeHtml(crawlTargetLabel(getCrawlTargetFolderId()))}</span>`;
+  actions.innerHTML = `<button type="button" class="btn btn-green" data-crawl-action="add-batch">${uiIcon('plus', 'ui-icon--sm')}<span class="btn-label">全部加入题库</span></button>
+    <button type="button" class="btn btn-ghost" data-crawl-action="ai-batch" ${active ? 'disabled' : ''}>${uiIcon('bot', 'ui-icon--sm')}<span class="btn-label">${label}</span></button>
+    ${crawlTargetNoteHtml()}`;
 }
 
 function queueBatchAI(indices) {

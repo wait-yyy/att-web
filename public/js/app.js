@@ -302,7 +302,7 @@ function refreshProblemFolderBadge() {
   const problem = state.currentProblem;
   if (!el || !problem) return;
   const info = window.ATTLibrary?.getProblemFolder?.(problem.id);
-  el.textContent = `📁 ${info?.path || '未分类'}`;
+  el.innerHTML = `${uiIcon('folder', 'ui-icon--sm')}<span>${escapeHtml(info?.path || '未分类')}</span>`;
 }
 
 function pickRandomProblem() {
@@ -323,7 +323,7 @@ function pickRandomProblem() {
     pool = unsolved;
     label = `「没写过」的已抽完，退抽未AC共 ${unsolved.length} 题`;
   } else {
-    showToast('🎉 所有题目都已通过，没有可抽的题了', 'success');
+    showToast('所有题目都已通过，没有可抽的题了', 'success');
     return;
   }
   const p = pool[Math.floor(Math.random() * pool.length)];
@@ -338,7 +338,7 @@ function pickRandomProblem() {
     el.classList.add('flash');
     setTimeout(() => el.classList.remove('flash'), 2400);
   }
-  showToast(`🎲 随机选中 ${String(p.id).padStart(3, '0')}. ${p.title}（${label}）`, 'success');
+  showToast(`随机选中 ${String(p.id).padStart(3, '0')}. ${p.title}（${label}）`, 'success');
 }
 
 function isReaderActive() {

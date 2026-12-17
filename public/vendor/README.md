@@ -6,6 +6,8 @@
 | --- | --- | --- | --- | --- |
 | `katex/` | [KaTeX](https://katex.org/)（npm `katex`） | 0.19.1 | MIT | `katex.min.js`、`katex.min.css` 来自 `dist/`，`fonts/` 只保留浏览器优先使用的 `.woff2` 子集（20 个文件）。 |
 | `markdown-it/` | [markdown-it](https://github.com/markdown-it/markdown-it)（npm `markdown-it`） | 15.1.0 | MIT | `markdown-it.min.js` 来自 `dist/browser/markdown-it.umd.min.js`。 |
+| `lucide/` | [Lucide](https://lucide.dev/)（npm `lucide-static`） | 1.94.0 | ISC | `sprite.svg` 来自包根目录，用于 `public/js/icons.js` 中的界面 SVG 图标。 |
+| `att-icons.svg` | 项目自有矢量资源 | — | 随项目分发 | 品牌标识与语言选择器使用的简化旗帜，均由 SVG 绘制，不依赖系统 emoji 字体。 |
 
 升级步骤：安装新版本到临时 `node_modules`，把上述文件重新拷贝到对应目录，同步更新本表的版本号，然后运行 `npm run verify` 并手动打开一道含 Markdown / LaTeX 的题检查渲染效果。
 

@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Algorithm Training Tool - 离线算法训练助手</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/themes.css">
@@ -17,7 +18,7 @@
 <div class="titlebar" id="titlebar" aria-hidden="false">
   <div class="titlebar-drag">
     <div class="titlebar-brand">
-      <div class="titlebar-logo">AT</div>
+      <svg class="brand-mark titlebar-logo" width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><use href="/vendor/att-icons.svg#brand-mark"></use></svg>
       <span class="titlebar-title">Algorithm Training Tool</span>
     </div>
   </div>
@@ -33,8 +34,8 @@
   <div class="sidebar" id="sidebar">
     <div class="sidebar-header">
       <div class="brand">
-        <div class="logo">AT</div>
-        <h1>Algorithm <span>Training</span></h1>
+        <svg class="brand-mark logo" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><use href="/vendor/att-icons.svg#brand-mark"></use></svg>
+        <h1>Algorithm Training</h1>
       </div>
       <div class="sub">
         <span class="sub-name">离线算法训练助手</span>
@@ -47,14 +48,14 @@
     </div>
     <div class="sidebar-tools">
       <div class="search-box">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16" y2="16"/></svg>
+        <svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#search"></use></svg>
         <input type="text" id="searchInput" placeholder="搜索题目 / 电子书 / 视频 / 标签…" style="width:100%">
       </div>
       <div class="progress-ring">
         <div class="ring">
           <svg width="46" height="46">
             <circle cx="23" cy="23" r="19" stroke="var(--bg3)" stroke-width="4" fill="none"/>
-            <circle id="ringFg" cx="23" cy="23" r="19" stroke="var(--accent)" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="119.38" style="transition: stroke-dashoffset .5s"/>
+            <circle id="ringFg" cx="23" cy="23" r="19" stroke="var(--accent)" stroke-width="4" fill="none" stroke-dasharray="119.38" stroke-dashoffset="119.38"/>
           </svg>
           <span class="rv" id="ringVal">0%</span>
         </div>
@@ -64,32 +65,32 @@
         </div>
       </div>
       <button type="button" class="sidebar-countdown" id="sidebarCountdown" hidden></button>
-    </div>
+      </div>
       <div class="sidebar-filters" id="filters">
-        <button class="filter-btn" id="btnRandom" type="button" title="从「没写过」（未AC且未尝试）的题里随机抽一题，本地抽取，无需评测服务">🎲 随机一题</button>
+        <button class="filter-btn" id="btnRandom" type="button" title="从「没写过」（未AC且未尝试）的题里随机抽一题，本地抽取，无需评测服务"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#dices"></use></svg><span>随机一题</span></button>
       </div>
       <div class="library-toolbar">
-        <button class="btn btn-ghost btn-sm" id="btnNewFolder" type="button" title="新建自定义文件夹，用于进一步整理题目、电子书和视频">＋ 新建文件夹</button>
-        <button class="btn btn-ghost btn-sm" id="btnImportEbook" type="button" title="导入 EPUB / PDF / TXT / Markdown / HTML 电子书，默认保存到「文件笔记」">导入电子书</button>
+        <button class="btn btn-ghost btn-sm" id="btnNewFolder" type="button" title="新建自定义文件夹，用于进一步整理题目、电子书和视频"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#folder-plus"></use></svg><span class="btn-label">新建文件夹</span></button>
+        <button class="btn btn-ghost btn-sm" id="btnImportEbook" type="button" title="导入 EPUB / PDF / TXT / Markdown / HTML 电子书，默认保存到「文件笔记」"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#book-open"></use></svg><span class="btn-label">导入电子书</span></button>
         <input type="file" id="ebookFileInput" accept=".epub,.pdf,.html,.htm,.txt,.md,.markdown" multiple hidden>
-        <button class="btn btn-ghost btn-sm" id="btnImportVideo" type="button" title="导入 MP4 / WebM / OGV / MOV 视频，默认保存到「视频」">导入视频</button>
+        <button class="btn btn-ghost btn-sm" id="btnImportVideo" type="button" title="导入 MP4 / WebM / OGV / MOV 视频，默认保存到「视频」"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#clapperboard"></use></svg><span class="btn-label">导入视频</span></button>
         <input type="file" id="videoFileInput" accept=".mp4,.m4v,.webm,.ogv,.ogg,.mov,video/*" multiple hidden>
       </div>
-      <div class="lib-target-hint" id="libraryTargetHint">默认分类：题目 →「题目」，电子书 →「文件笔记」，视频 →「视频」</div>
+      <div class="lib-target-hint" id="libraryTargetHint">题目存入「题目」，电子书存入「文件笔记」，视频存入「视频」</div>
     <div class="problem-list library-tree" id="problemList" aria-label="资料库"></div>
   </div>
 
   <!-- Main -->
   <div class="main">
     <div class="main-header">
-      <button class="btn btn-ghost btn-sm sidebar-toggle" id="btnSidebarToggle" type="button" aria-label="打开或收起资料库" aria-controls="sidebar" title="打开或收起资料库">☰</button>
+      <button class="btn btn-ghost btn-sm sidebar-toggle" id="btnSidebarToggle" type="button" aria-label="打开或收起资料库" aria-controls="sidebar" title="打开或收起资料库"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#panel-left"></use></svg></button>
       <span class="status-pill offline" id="statusDot"><span class="sdot"></span><span id="statusText">未连接</span></span>
       <span class="title" id="mainTitle">选择题目开始训练</span>
-      <span id="wsHint" style="display:none;font-size:12px;color:var(--yellow);margin-left:8px">⬅ 先运行 start.bat 启动评测服务</span>
+      <span id="wsHint"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#terminal"></use></svg><span>先运行 start.bat 启动评测服务</span></span>
       <div class="badges" id="mainBadges"></div>
-      <button class="btn btn-ghost btn-sm" id="btnUpdateCheck" title="检查是否有新版本">检查更新</button>
-      <button class="btn btn-ghost btn-sm" id="btnUiLanguage" title="切换整个界面的语言">🈶 界面语言</button>
-      <button class="btn btn-ghost btn-sm" id="btnLanguageTranslator" title="打开语言翻译器（可翻译任意文本）">🌐 翻译器</button>
+      <button class="btn btn-ghost btn-sm" id="btnUpdateCheck" title="检查是否有新版本"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#refresh-cw"></use></svg><span class="btn-label">检查更新</span></button>
+      <button class="btn btn-ghost btn-sm" id="btnUiLanguage" title="切换整个界面的语言"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#languages"></use></svg><span class="btn-label">界面语言</span></button>
+      <button class="btn btn-ghost btn-sm" id="btnLanguageTranslator" title="打开语言翻译器（可翻译任意文本）"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#message-square-text"></use></svg><span class="btn-label">翻译器</span></button>
     </div>
     <div class="tabs">
       <div class="tab active" data-tab="problem">题目</div>
@@ -101,10 +102,17 @@
       <!-- Problem Tab -->
       <div class="tab-content active" id="tab-problem">
         <div class="welcome brand-welcome" id="welcome">
-          <div style="width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--purple));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:22px;box-shadow:0 8px 28px rgba(109,140,255,.45);margin-bottom:16px">AT</div>
-          <h2 style="font-size:21px;color:var(--fg)">欢迎使用 Algorithm <span style="color:var(--accent2)">Training</span></h2>
-          <p style="margin-top:6px">从左侧选择题目，或去「爬取」页拉取洛谷 / Codeforces 题目</p>
-          <p style="margin-top:16px;font-size:12px">提交 / 评测 / AI 使用本机服务；网页版可通过 <b style="color:var(--yellow)">start.bat</b> 启动</p>
+          <div class="welcome-layout">
+            <header class="welcome-hero">
+              <div class="welcome-logo"><svg class="ui-icon" width="44" height="44" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="/vendor/att-icons.svg#brand-mark"></use></svg></div>
+              <div class="welcome-hero-copy">
+                <p class="welcome-kicker">ALGORITHM TRAINING TOOL</p>
+                <h2>开始今天的训练</h2>
+                <p class="welcome-sub">从左侧资料库选择题目、电子书或视频，或使用下方快捷入口开始。</p>
+              </div>
+            </header>
+            <p class="welcome-foot">提交、评测与 AI 功能使用本机服务；网页版可通过 <b>start.bat</b> 启动。</p>
+          </div>
         </div>
         <div class="problem-tab" id="problemTab" style="display:none">
           <div class="problem-desc" id="problemDesc"></div>
@@ -117,12 +125,12 @@
                 <option value="python">Python</option>
                 <option value="java">Java</option>
               </select>
-              <button class="btn btn-kouhu btn-sm" id="btnKouhuMode" title="只根据你的口述生成代码">✦ 口胡挑战</button>
+              <button class="btn btn-kouhu btn-sm" id="btnKouhuMode" title="只根据你的口述生成代码"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#message-square-code"></use></svg><span class="btn-label">口胡挑战</span></button>
               <span class="kbd-hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> 提交 · <kbd>Ctrl</kbd>+<kbd>B</kbd> 运行</span>
               <div class="code-actions">
-                <button class="btn btn-ghost btn-sm" id="btnCompile">编译</button>
-                <button class="btn btn-green btn-sm" id="btnRun">▶ 运行</button>
-                <button class="btn btn-primary btn-sm" id="btnJudge">⚡ 提交</button>
+                <button class="btn btn-ghost btn-sm" id="btnCompile"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#file-code"></use></svg><span class="btn-label">编译</span></button>
+                <button class="btn btn-green btn-sm" id="btnRun"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#play"></use></svg><span class="btn-label">运行</span></button>
+                <button class="btn btn-primary btn-sm" id="btnJudge"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#send"></use></svg><span class="btn-label">提交</span></button>
               </div>
             </div>
             <div class="editor-wrap">
@@ -138,21 +146,21 @@
           <div class="results-panel">
             <div class="panel-float-handle" id="panelFloatHandle">
               <span class="panel-float-title" id="panelFloatTitle">样例 / 结果 / 提交</span>
-              <button class="panel-float-action embed" id="btnPanelEmbed" type="button" title="还原嵌入到右侧栏" aria-label="还原嵌入到右侧栏">⤡</button>
-              <button class="panel-float-action close" id="btnPanelClose" type="button" title="关闭浮窗（面板回到右侧栏）" aria-label="关闭浮窗">×</button>
+              <button class="panel-float-action embed" id="btnPanelEmbed" type="button" title="还原嵌入到右侧栏" aria-label="还原嵌入到右侧栏"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#minimize-2"></use></svg></button>
+              <button class="panel-float-action close" id="btnPanelClose" type="button" title="关闭浮窗（面板回到右侧栏）" aria-label="关闭浮窗"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#x"></use></svg></button>
             </div>
             <div class="panel-tabs">
               <div class="panel-tab active" data-ptab="samples">样例</div>
               <div class="panel-tab" data-ptab="results">结果</div>
               <div class="panel-tab" data-ptab="submissions">提交</div>
-              <button class="panel-float-btn" id="btnPanelFloat" type="button" title="将面板弹出为独立可拖动的浮窗" aria-label="弹出面板为独立浮窗">⤢</button>
+              <button class="panel-float-btn" id="btnPanelFloat" type="button" title="将面板弹出为独立可拖动的浮窗" aria-label="弹出面板为独立浮窗"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#maximize-2"></use></svg></button>
             </div>
             <div class="panel-body">
               <div class="panel-content active" id="ptab-samples">
                 <div class="panel-mini-header">
                   <span id="sampleCount">共 0 组用例</span>
                   <span style="margin-left:auto"></span>
-                  <button class="btn btn-green btn-sm" id="btnAddTC">+ 新增</button>
+                  <button class="btn btn-green btn-sm" id="btnAddTC"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#plus"></use></svg><span class="btn-label">新增</span></button>
                 </div>
                 <div id="samplesBody"></div>
                 <p style="color:var(--fg3);font-size:11px;padding:6px 4px;line-height:1.6">
@@ -163,7 +171,7 @@
                 <div class="panel-mini-header">
                   <span class="pass-rate" id="passRate">- / -</span>
                   <span style="margin-left:auto"></span>
-                  <button class="btn btn-ghost" style="font-size:11px;padding:3px 10px" id="btnClearResults">清空</button>
+                  <button class="btn btn-ghost btn-sm" id="btnClearResults"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#eraser"></use></svg><span class="btn-label">清空</span></button>
                 </div>
                 <div id="resultsBody">
                   <p style="color:var(--fg3);text-align:center;padding:20px">提交后此处显示各用例结果</p>
@@ -190,7 +198,7 @@
           </aside>
           <div class="reader-main">
             <div class="reader-toolbar">
-              <button class="btn btn-ghost btn-sm" id="btnReaderToc" type="button" title="显示或隐藏目录">☰ 目录</button>
+              <button class="btn btn-ghost btn-sm" id="btnReaderToc" type="button" title="显示或隐藏目录"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#panel-left"></use></svg><span class="btn-label">目录</span></button>
               <select id="readerChapterSelect" aria-label="选择章节"></select>
               <span class="reader-progress" id="readerProgress"></span>
               <div class="reader-toolbar-actions">
@@ -209,8 +217,8 @@
                   </span>
                 </span>
                 <span class="reader-control-group" id="readerTextControls">
-                  <button class="btn btn-ghost btn-sm" id="btnReaderFontDown" type="button" title="减小正文字号">A−</button>
-                  <button class="btn btn-ghost btn-sm" id="btnReaderFontUp" type="button" title="增大正文字号">A+</button>
+                  <button class="btn btn-ghost btn-sm btn-icon" id="btnReaderFontDown" type="button" title="减小正文字号" aria-label="减小正文字号"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#a-arrow-down"></use></svg></button>
+                  <button class="btn btn-ghost btn-sm btn-icon" id="btnReaderFontUp" type="button" title="增大正文字号" aria-label="增大正文字号"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#a-arrow-up"></use></svg></button>
                   <select id="readerWidthSelect" title="阅读宽度" aria-label="阅读宽度">
                     <option value="narrow">窄栏</option>
                     <option value="normal">标准</option>
@@ -222,11 +230,11 @@
                   <option value="sepia">护眼米黄</option>
                   <option value="light">浅色</option>
                 </select>
-                <button class="btn btn-ghost btn-sm" id="btnReaderPrev" type="button">上一章</button>
-                <button class="btn btn-primary btn-sm" id="btnReaderNext" type="button">下一章</button>
-                <button class="btn btn-quiz btn-sm" id="btnReaderQuiz" type="button" title="用 AI 根据所选页码/章节生成记忆问答">🧠 AI 出题</button>
-                <button class="btn btn-ghost btn-sm" id="btnReaderLocate" type="button" title="关闭阅读器并在左侧资料库中定位这本书">📁 定位</button>
-                <button class="btn btn-ghost btn-sm" id="btnReaderClose" type="button" title="关闭阅读器，返回欢迎页">✕ 关闭</button>
+                <button class="btn btn-ghost btn-sm" id="btnReaderPrev" type="button"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#chevron-left"></use></svg><span class="btn-label">上一章</span></button>
+                <button class="btn btn-primary btn-sm" id="btnReaderNext" type="button"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#chevron-right"></use></svg><span class="btn-label">下一章</span></button>
+                <button class="btn btn-quiz btn-sm" id="btnReaderQuiz" type="button" title="用 AI 根据所选页码/章节生成记忆问答"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#brain"></use></svg><span class="btn-label">AI 出题</span></button>
+                <button class="btn btn-ghost btn-sm" id="btnReaderLocate" type="button" title="关闭阅读器并在左侧资料库中定位这本书"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#folder-open"></use></svg><span class="btn-label">定位</span></button>
+                <button class="btn btn-ghost btn-sm" id="btnReaderClose" type="button" title="关闭阅读器，返回欢迎页"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#x"></use></svg><span class="btn-label">关闭</span></button>
               </div>
             </div>
             <div class="reader-scroll" id="readerScroll">
@@ -236,7 +244,7 @@
         </div>
         <div class="video-view" id="videoView" hidden>
           <div class="video-toolbar">
-            <span class="video-toolbar-title">🎬 视频播放</span>
+            <span class="video-toolbar-title"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#clapperboard"></use></svg><span>视频播放</span></span>
             <label class="reader-control-label" for="videoSpeedSelect">倍速</label>
             <select id="videoSpeedSelect" title="播放速度" aria-label="播放速度">
               <option value="0.5">0.5×</option>
@@ -248,11 +256,11 @@
             </select>
             <span class="reader-progress" id="videoProgressText"></span>
             <div class="reader-toolbar-actions">
-              <button class="btn btn-ghost btn-sm" id="btnVideoBack10" type="button" title="后退 10 秒">−10s</button>
-              <button class="btn btn-ghost btn-sm" id="btnVideoForward10" type="button" title="前进 10 秒">+10s</button>
-              <button class="btn btn-quiz btn-sm" id="btnVideoQuiz" type="button" title="用 AI 根据所选视频片段生成记忆问答">🧠 AI 出题</button>
-              <button class="btn btn-ghost btn-sm" id="btnVideoLocate" type="button" title="关闭播放器并在左侧资料库中定位这个视频">📁 定位</button>
-              <button class="btn btn-ghost btn-sm" id="btnVideoClose" type="button" title="关闭播放器，返回欢迎页">✕ 关闭</button>
+              <button class="btn btn-ghost btn-sm" id="btnVideoBack10" type="button" title="后退 10 秒" aria-label="后退 10 秒"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#rotate-ccw"></use></svg><span class="btn-label">10s</span></button>
+              <button class="btn btn-ghost btn-sm" id="btnVideoForward10" type="button" title="前进 10 秒" aria-label="前进 10 秒"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#rotate-cw"></use></svg><span class="btn-label">10s</span></button>
+              <button class="btn btn-quiz btn-sm" id="btnVideoQuiz" type="button" title="用 AI 根据所选视频片段生成记忆问答"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#brain"></use></svg><span class="btn-label">AI 出题</span></button>
+              <button class="btn btn-ghost btn-sm" id="btnVideoLocate" type="button" title="关闭播放器并在左侧资料库中定位这个视频"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#folder-open"></use></svg><span class="btn-label">定位</span></button>
+              <button class="btn btn-ghost btn-sm" id="btnVideoClose" type="button" title="关闭播放器，返回欢迎页"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#x"></use></svg><span class="btn-label">关闭</span></button>
             </div>
           </div>
           <div class="video-stage" id="videoStage">
@@ -262,7 +270,7 @@
         </div>
         <div class="kouhu-workspace" id="kouhuWorkspace" hidden>
           <div class="kouhu-header">
-            <button class="btn btn-ghost btn-sm" id="btnKouhuBack">← 返回代码</button>
+            <button class="btn btn-ghost btn-sm" id="btnKouhuBack"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#arrow-left"></use></svg><span class="btn-label">返回代码</span></button>
             <div class="kouhu-heading">
               <h2>口胡挑战</h2>
               <p id="kouhuProblemTitle">请选择题目</p>
@@ -276,7 +284,7 @@
                 <option value="java">Java</option>
               </select>
             </label>
-            <button class="btn btn-primary" id="btnKouhuGenerate">按口述生成</button>
+            <button class="btn btn-primary" id="btnKouhuGenerate"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#file-code"></use></svg><span class="btn-label">按口述生成</span></button>
           </div>
           <div class="kouhu-grid">
             <aside class="kouhu-card kouhu-problem-panel">
@@ -521,7 +529,7 @@
               口胡挑战会把口述转换为完整可运行的代码，常规框架细节自动补全，并阻止擅自编造没有说到的算法步骤。<br>
               内置 130+ 道精选算法题，支持用户导入自定义题目；侧栏资料库默认分为「文件笔记」「视频」「题目」三类文件夹，也可继续新建自定义文件夹，爬取题目时可直接指定保存到某个文件夹。<br>
               支持导入 EPUB / PDF / TXT / Markdown / HTML 电子书，内置阅读器可记住阅读进度与字号；支持导入 MP4 / WebM / OGV / MOV 视频并记住播放进度。<br>
-              阅读电子书或观看视频时，可点击「🧠 AI 出题」选择页码 / 章节或视频片段，调用已配置的模型生成记忆问答并保存复习进度。<br>
+              阅读电子书或观看视频时，可点击「AI 出题」选择页码 / 章节或视频片段，调用已配置的模型生成记忆问答并保存复习进度。<br>
               统计页提供学习热力图（按天统计提交与新通过题数）与考试/比赛倒计时，可查看各文件夹的完成进度。<br>
               做题数据默认保存在本机。联网拉题和调用模型时，只会向对应服务发送所需信息。
             </p>
@@ -590,13 +598,13 @@
 <aside class="quiz-drawer" id="quizPanel" hidden aria-hidden="true" aria-label="AI 记忆问答">
   <div class="quiz-head">
     <div class="quiz-head-title">
-      <span class="quiz-head-icon">🧠</span>
+      <span class="quiz-head-icon"><svg class="ui-icon ui-icon--lg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#brain"></use></svg></span>
       <div class="quiz-head-text">
         <b>AI 记忆问答</b>
         <span class="quiz-head-sub" id="quizSourceLabel"></span>
       </div>
     </div>
-    <button class="quiz-close" id="btnQuizClose" type="button" title="关闭 AI 问答" aria-label="关闭 AI 问答">×</button>
+    <button class="quiz-close" id="btnQuizClose" type="button" title="关闭 AI 问答" aria-label="关闭 AI 问答"><svg class="ui-icon ui-icon--lg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#x"></use></svg></button>
   </div>
   <div class="quiz-body">
     <section class="quiz-section quiz-setup">
@@ -616,7 +624,7 @@
         <textarea id="quizNotesInput" class="quiz-textarea" maxlength="4000" placeholder="如果模型不支持图片，或视频主要是讲解，可粘贴字幕、讲义或自己的笔记，AI 会据此出题；勾选画面抽帧时会一起参考。"></textarea>
       </div>
       <div class="quiz-hint" id="quizRangeHint"></div>
-      <button type="button" class="btn btn-primary quiz-generate" id="btnQuizGenerate">✨ 生成问答</button>
+      <button type="button" class="btn btn-primary quiz-generate" id="btnQuizGenerate"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#list-plus"></use></svg><span class="btn-label">生成问答</span></button>
       <div class="quiz-status" id="quizStatus" role="status" aria-live="polite"></div>
     </section>
     <section class="quiz-section quiz-sets" id="quizSetsSection">
@@ -651,11 +659,11 @@
   <div class="modal update-modal" role="dialog" aria-modal="true" aria-labelledby="updateTitle">
     <div class="update-head">
       <h2 id="updateTitle">发现新版本</h2>
-      <button class="update-close" id="btnCloseUpdate" type="button" aria-label="关闭" title="关闭">×</button>
+      <button class="update-close" id="btnCloseUpdate" type="button" aria-label="关闭" title="关闭"><svg class="ui-icon ui-icon--lg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#x"></use></svg></button>
     </div>
     <div class="update-versions">
       <span class="update-version-chip">当前 <b id="updateCurrentVersion">-</b></span>
-      <span class="update-arrow" aria-hidden="true">→</span>
+      <span class="update-arrow" aria-hidden="true"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#arrow-right"></use></svg></span>
       <span class="update-version-chip latest">最新 <b id="updateLatestVersion">-</b></span>
     </div>
     <p class="update-meta" id="updateMeta"></p>
@@ -665,8 +673,8 @@
     <div class="btn-row update-actions">
       <button class="btn btn-ghost" id="btnUpdateIgnore" type="button" title="忽略这个版本，之后有新版本仍会提醒">忽略此版本</button>
       <button class="btn btn-ghost" id="btnUpdateLater" type="button" title="24 小时内不再弹出提示">稍后提醒</button>
-      <button class="btn btn-primary" id="btnUpdateInstall" type="button" hidden>立即重启更新</button>
-      <a class="btn btn-primary" id="btnUpdateDownload" target="_blank" rel="noopener noreferrer" href="#">前往下载</a>
+      <button class="btn btn-primary" id="btnUpdateInstall" type="button" hidden><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#power"></use></svg><span class="btn-label">立即重启更新</span></button>
+      <a class="btn btn-primary" id="btnUpdateDownload" target="_blank" rel="noopener noreferrer" href="#"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#download"></use></svg><span class="btn-label">前往下载</span></a>
     </div>
   </div>
 </div>
@@ -674,7 +682,7 @@
 <!-- 界面语言切换弹窗 -->
 <div class="modal-overlay" id="langOverlay">
   <div class="modal lang-modal" role="dialog" aria-modal="true" aria-labelledby="langTitle">
-    <h2 id="langTitle">🈶 选择界面语言</h2>
+    <h2 id="langTitle"><svg class="ui-icon ui-icon--lg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#languages"></use></svg><span>选择界面语言</span></h2>
     <p style="font-size:12px;color:var(--fg3);line-height:1.6">选择后会自动翻译整个页面。默认使用免费翻译引擎，无需配置；也可以切换为 AI 翻译（需 LLM 配置）。</p>
     <div class="lang-engine">
       <label for="langEngine">引擎</label>
@@ -684,12 +692,12 @@
       </select>
     </div>
     <div class="lang-grid" id="langGrid">
-      <button class="lang-option active" data-lang="zh-CN"><span class="flag">🇨🇳</span><span class="meta">简体中文<small>Original</small></span></button>
-      <button class="lang-option" data-lang="en"><span class="flag">🇬🇧</span><span class="meta">English<small>英语</small></span></button>
-      <button class="lang-option" data-lang="ja"><span class="flag">🇯🇵</span><span class="meta">日本語<small>日语</small></span></button>
-      <button class="lang-option" data-lang="fr"><span class="flag">🇫🇷</span><span class="meta">Français<small>法语</small></span></button>
-      <button class="lang-option" data-lang="de"><span class="flag">🇩🇪</span><span class="meta">Deutsch<small>德语</small></span></button>
-      <button class="lang-option" data-lang="es"><span class="flag">🇪🇸</span><span class="meta">Español<small>西班牙语</small></span></button>
+      <button class="lang-option active" data-lang="zh-CN"><span class="flag"><svg class="ui-icon flag-svg" width="22" height="15" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><use href="/vendor/att-icons.svg#flag-cn"></use></svg></span><span class="meta">简体中文<small>Original</small></span></button>
+      <button class="lang-option" data-lang="en"><span class="flag"><svg class="ui-icon flag-svg" width="22" height="15" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><use href="/vendor/att-icons.svg#flag-gb"></use></svg></span><span class="meta">English<small>英语</small></span></button>
+      <button class="lang-option" data-lang="ja"><span class="flag"><svg class="ui-icon flag-svg" width="22" height="15" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><use href="/vendor/att-icons.svg#flag-jp"></use></svg></span><span class="meta">日本語<small>日语</small></span></button>
+      <button class="lang-option" data-lang="fr"><span class="flag"><svg class="ui-icon flag-svg" width="22" height="15" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><use href="/vendor/att-icons.svg#flag-fr"></use></svg></span><span class="meta">Français<small>法语</small></span></button>
+      <button class="lang-option" data-lang="de"><span class="flag"><svg class="ui-icon flag-svg" width="22" height="15" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><use href="/vendor/att-icons.svg#flag-de"></use></svg></span><span class="meta">Deutsch<small>德语</small></span></button>
+      <button class="lang-option" data-lang="es"><span class="flag"><svg class="ui-icon flag-svg" width="22" height="15" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><use href="/vendor/att-icons.svg#flag-es"></use></svg></span><span class="meta">Español<small>西班牙语</small></span></button>
     </div>
     <div class="lang-status" id="langStatus"></div>
     <div class="btn-row">
@@ -701,8 +709,8 @@
 <!-- 通用语言翻译器 -->
 <div class="lang-translator" id="langTranslator">
   <div class="lt-head">
-    <b>🌐 语言翻译器</b>
-    <button class="lt-close" id="btnCloseTranslator" title="关闭">×</button>
+    <b><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#languages"></use></svg><span>语言翻译器</span></b>
+    <button class="lt-close" id="btnCloseTranslator" title="关闭" aria-label="关闭"><svg class="ui-icon ui-icon--lg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#x"></use></svg></button>
   </div>
   <div class="lt-body">
     <div class="lt-row">
@@ -716,7 +724,7 @@
         <option value="de">Deutsch</option>
         <option value="es">Español</option>
       </select>
-      <button class="lt-swap" id="btnSwapLang" title="交换语言">⇄</button>
+      <button class="lt-swap" id="btnSwapLang" title="交换语言" aria-label="交换语言"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#arrow-left-right"></use></svg></button>
       <label for="ltTarget">目标</label>
       <select id="ltTarget">
         <option value="zh-CN" selected>中文</option>
@@ -738,10 +746,10 @@
     <textarea class="lt-input" id="ltInput" placeholder="输入或粘贴要翻译的文字…（Ctrl+Enter 翻译）"></textarea>
     <div class="lt-result placeholder" id="ltResult">译文会显示在这里</div>
     <div class="lt-actions">
-      <button class="btn btn-ghost btn-sm" id="btnPasteSelection">粘贴选中文本</button>
-      <button class="btn btn-ghost btn-sm" id="btnClearTranslation">清空</button>
-      <button class="btn btn-ghost btn-sm" id="btnCopyTranslation">复制译文</button>
-      <button class="btn btn-primary btn-sm" id="btnTranslateText">翻译</button>
+      <button class="btn btn-ghost btn-sm" id="btnPasteSelection"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#clipboard-paste"></use></svg><span class="btn-label">粘贴选中文本</span></button>
+      <button class="btn btn-ghost btn-sm" id="btnClearTranslation"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#eraser"></use></svg><span class="btn-label">清空</span></button>
+      <button class="btn btn-ghost btn-sm" id="btnCopyTranslation"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#copy"></use></svg><span class="btn-label">复制译文</span></button>
+      <button class="btn btn-primary btn-sm" id="btnTranslateText"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#languages"></use></svg><span class="btn-label">翻译</span></button>
     </div>
     <div class="lt-status" id="ltStatus"></div>
   </div>
@@ -751,7 +759,7 @@
 <div class="ct-bubble" id="ctBubble" role="dialog" aria-modal="false" aria-labelledby="ctTitle">
   <div class="ct-head">
     <b id="ctTitle">翻译英语页面？</b>
-    <button class="ct-close" id="ctClose" title="关闭">×</button>
+    <button class="ct-close" id="ctClose" title="关闭" aria-label="关闭"><svg class="ui-icon ui-icon--lg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#x"></use></svg></button>
   </div>
   <div class="ct-label">翻译为</div>
   <select class="ct-select" id="ctTarget">
@@ -770,6 +778,7 @@
   <script src="vendor/markdown-it/markdown-it.min.js" defer></script>
   <script src="vendor/katex/katex.min.js" defer></script>
   <script src="js/core.js" defer></script>
+  <script src="js/icons.js" defer></script>
   <script src="js/theme.js" defer></script>
   <script src="js/rich-text.js" defer></script>
   <script src="js/diagnostics.js" defer></script>

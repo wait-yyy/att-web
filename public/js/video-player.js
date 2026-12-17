@@ -76,7 +76,9 @@
     if (title) title.textContent = meta.title || '视频';
     const badges = $('mainBadges');
     if (!badges) return;
-    const parts = [`<span class="badge src">🎬 ${escapeHtml(String(meta.format || 'video').toUpperCase())}</span>`];
+    const parts = [
+      `<span class="badge src">${uiIcon('clapperboard', 'ui-icon--sm')}<span>${escapeHtml(String(meta.format || 'video').toUpperCase())}</span></span>`,
+    ];
     if (Number.isFinite(meta.size) && meta.size > 0) {
       parts.push(`<span class="badge tag">${escapeHtml(formatSize(meta.size))}</span>`);
     }
@@ -86,7 +88,7 @@
     }
     const folderInfo = window.ATTLibrary?.getVideoFolder?.(meta.id);
     parts.push(
-      `<span class="badge folder-badge" title="所属文件夹">📁 ${escapeHtml(folderInfo?.path || '未分类')}</span>`,
+      `<span class="badge folder-badge" title="所属文件夹">${uiIcon('folder', 'ui-icon--sm')}<span>${escapeHtml(folderInfo?.path || '未分类')}</span></span>`,
     );
     badges.innerHTML = parts.join('');
   }

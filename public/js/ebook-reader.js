@@ -125,8 +125,8 @@
     if (textControls) textControls.hidden = pdfMode;
     const prev = $('btnReaderPrev');
     const next = $('btnReaderNext');
-    if (prev) prev.textContent = pdfMode ? '上一页' : '上一章';
-    if (next) next.textContent = pdfMode ? '下一页' : '下一章';
+    if (prev) setIconLabel(prev, 'chevron-left', pdfMode ? '上一页' : '上一章');
+    if (next) setIconLabel(next, 'chevron-right', pdfMode ? '下一页' : '下一章');
     const zoomSelect = $('readerZoomSelect');
     if (zoomSelect) zoomSelect.value = settings.pdfZoom;
     const themeSelect = $('readerThemeSelect');
@@ -164,7 +164,7 @@
       }
       const folderInfo = window.ATTLibrary?.getEbookFolder?.(meta.id);
       parts.push(
-        `<span class="badge folder-badge" title="所属文件夹">📁 ${escapeHtml(folderInfo?.path || '未分类')}</span>`,
+        `<span class="badge folder-badge" title="所属文件夹">${uiIcon('folder', 'ui-icon--sm')}<span>${escapeHtml(folderInfo?.path || '未分类')}</span></span>`,
       );
       badges.innerHTML = parts.join('');
     }

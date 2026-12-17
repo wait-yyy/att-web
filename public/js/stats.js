@@ -202,9 +202,9 @@ function computeActivityStats() {
 function activitySummaryText() {
   const stats = computeActivityStats();
   if (stats.totalSubmissions === 0) {
-    return '还没有做题记录：提交一次代码，热力图就会点亮今天';
+    return '还没有做题记录，提交代码后这里会显示学习统计';
   }
-  return `🔥 连续学习 ${stats.currentStreak} 天 · 今日提交 ${stats.today.submissions} 次 · 近 7 天提交 ${stats.weekSubmissions} 次`;
+  return `连续学习 ${stats.currentStreak} 天 · 今日提交 ${stats.today.submissions} 次 · 近 7 天提交 ${stats.weekSubmissions} 次`;
 }
 
 function heatLevel(count, metric) {
@@ -394,15 +394,15 @@ function countdownWelcomeHtml() {
   const nearest = nearestCountdown();
   if (!nearest) {
     return `<div class="welcome-countdown empty">
-      <button type="button" class="welcome-countdown-empty" data-welcome-action="countdown-new">⏳ 还没有倒计时 · 添加考试 / 比赛倒计时 →</button>
+      <button type="button" class="welcome-countdown-empty" data-welcome-action="countdown-new">${uiIcon('hourglass', 'ui-icon--sm')}<span>还没有倒计时 · 添加考试 / 比赛倒计时</span>${uiIcon('arrow-right', 'ui-icon--sm')}</button>
     </div>`;
   }
   return `<div class="welcome-countdown">
     <button type="button" class="welcome-countdown-main" data-welcome-action="countdown-manage" title="点击查看全部倒计时">
-      <span class="welcome-countdown-label">⏳ 距离「<b>${escapeHtml(nearest.title)}</b>」还有</span>
+      <span class="welcome-countdown-label">${uiIcon('hourglass', 'ui-icon--sm')}<span>距离「<b>${escapeHtml(nearest.title)}</b>」还有</span></span>
       ${countdownClockHtml(nearest)}
     </button>
-    <button type="button" class="btn btn-ghost btn-sm" data-welcome-action="countdown-new">＋ 新建</button>
+    <button type="button" class="btn btn-ghost btn-sm" data-welcome-action="countdown-new">${uiIcon('plus', 'ui-icon--sm')}<span class="btn-label">新建</span></button>
   </div>`;
 }
 
@@ -432,7 +432,7 @@ function renderCountdownSection() {
   return `<div class="stats-section" id="countdownSection">
     <div class="stats-section-head">
       <h3>倒计时</h3>
-      <button type="button" class="btn btn-ghost btn-sm" data-countdown-action="new">＋ 新建倒计时</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-countdown-action="new">${uiIcon('plus', 'ui-icon--sm')}<span class="btn-label">新建倒计时</span></button>
     </div>
     ${list}
   </div>`;
@@ -479,7 +479,7 @@ function renderSidebarCountdown() {
   }
   el.hidden = false;
   el.title = `距离「${nearest.title}」还有 · 点击查看全部倒计时`;
-  el.innerHTML = `<span class="sc-icon">⏳</span><span class="sc-title">${escapeHtml(nearest.title)}</span>${countdownClockHtml(nearest, true)}`;
+  el.innerHTML = `<span class="sc-icon">${uiIcon('hourglass', 'ui-icon--sm')}</span><span class="sc-title">${escapeHtml(nearest.title)}</span>${countdownClockHtml(nearest, true)}`;
   tickCountdowns();
 }
 
@@ -628,8 +628,8 @@ function renderWelcome() {
   if (lastProblem) {
     recent.push(`<button type="button" class="welcome-recent-item" data-welcome-action="continue-problem" data-id="${lastProblem.id}">
       <span class="welcome-recent-tag">继续做题</span>
-      <span class="welcome-recent-title">${String(lastProblem.id).padStart(3, '0')}. ${escapeHtml(lastProblem.title)}</span>
-      <span class="welcome-recent-go">打开 →</span>
+      <span class="welcome-recent-title">${uiIcon('code', 'ui-icon--sm')}<span>${String(lastProblem.id).padStart(3, '0')}. ${escapeHtml(lastProblem.title)}</span></span>
+      <span class="welcome-recent-go"><span>打开</span>${uiIcon('arrow-right', 'ui-icon--sm')}</span>
     </button>`);
   }
   if (continueReading?.ebook) {
@@ -638,8 +638,8 @@ function renderWelcome() {
     const chapterLabel = `第 ${(continueReading.index ?? continueReading.chapter) + 1} / ${totalUnits} ${unit}`;
     recent.push(`<button type="button" class="welcome-recent-item" data-welcome-action="continue-ebook" data-id="${escapeHtml(continueReading.ebook.id)}">
       <span class="welcome-recent-tag green">继续阅读</span>
-      <span class="welcome-recent-title">《${escapeHtml(continueReading.ebook.title)}》 · ${chapterLabel}${continueReading.percent ? ` · ${continueReading.percent}%` : ''}</span>
-      <span class="welcome-recent-go">打开 →</span>
+      <span class="welcome-recent-title">${uiIcon('book-open', 'ui-icon--sm')}<span>《${escapeHtml(continueReading.ebook.title)}》 · ${chapterLabel}${continueReading.percent ? ` · ${continueReading.percent}%` : ''}</span></span>
+      <span class="welcome-recent-go"><span>打开</span>${uiIcon('arrow-right', 'ui-icon--sm')}</span>
     </button>`);
   }
   if (continueWatching?.video) {
@@ -649,53 +649,83 @@ function renderWelcome() {
       : `看到 ${formatVideoTime(watching.position)} / ${watching.duration ? formatVideoTime(watching.duration) : '?'} · ${watching.percent}%`;
     recent.push(`<button type="button" class="welcome-recent-item" data-welcome-action="continue-video" data-id="${escapeHtml(watching.video.id)}">
       <span class="welcome-recent-tag purple">继续观看</span>
-      <span class="welcome-recent-title">🎬 ${escapeHtml(watching.video.title)} · ${progressText}</span>
-      <span class="welcome-recent-go">打开 →</span>
+      <span class="welcome-recent-title">${uiIcon('clapperboard', 'ui-icon--sm')}<span>${escapeHtml(watching.video.title)} · ${progressText}</span></span>
+      <span class="welcome-recent-go"><span>打开</span>${uiIcon('arrow-right', 'ui-icon--sm')}</span>
     </button>`);
   }
   welcome.innerHTML = `
-    <div class="welcome-logo">AT</div>
-    <h2>欢迎使用 Algorithm <span>Training</span></h2>
-    <p class="welcome-sub">从左侧资料库选择题目、电子书或视频；也可以先爬取题目并直接指定保存到某个文件夹。</p>
-    ${countdownWelcomeHtml()}
-    <button type="button" class="welcome-activity" data-welcome-action="stats" title="查看学习热力图与详细统计">
-      <span>${escapeHtml(activitySummaryText())}</span>
-      <span class="welcome-activity-go">查看热力图 →</span>
-    </button>
-    <div class="welcome-actions">
-      <button type="button" class="welcome-action" data-welcome-action="random">
-        <span class="welcome-action-icon">🎲</span>
-        <span class="welcome-action-title">随机一题</span>
-        <span class="welcome-action-desc">${state.problems.length ? `从 ${state.problems.length} 题中抽一题` : '题库为空，可先爬取题目'}</span>
-      </button>
-      <button type="button" class="welcome-action" data-welcome-action="crawl">
-        <span class="welcome-action-icon">🕸</span>
-        <span class="welcome-action-title">爬取题目</span>
-        <span class="welcome-action-desc">洛谷 / Codeforces，可指定文件夹</span>
-      </button>
-      <button type="button" class="welcome-action" data-welcome-action="import-ebook">
-        <span class="welcome-action-icon">📚</span>
-        <span class="welcome-action-title">导入电子书</span>
-        <span class="welcome-action-desc">EPUB / PDF / TXT / Markdown / HTML</span>
-      </button>
-      <button type="button" class="welcome-action" data-welcome-action="import-video">
-        <span class="welcome-action-icon">🎬</span>
-        <span class="welcome-action-title">导入视频</span>
-        <span class="welcome-action-desc">MP4 / WebM / OGV / MOV，可放进文件夹</span>
-      </button>
-      <button type="button" class="welcome-action" data-welcome-action="new-folder">
-        <span class="welcome-action-icon">📁</span>
-        <span class="welcome-action-title">新建文件夹</span>
-        <span class="welcome-action-desc">给题目、电子书和视频分类</span>
-      </button>
-      <button type="button" class="welcome-action" data-welcome-action="stats">
-        <span class="welcome-action-icon">📊</span>
-        <span class="welcome-action-title">学习统计</span>
-        <span class="welcome-action-desc">热力图 · 倒计时 · 文件夹进度</span>
-      </button>
+    <div class="welcome-layout">
+      <header class="welcome-hero">
+        <div class="welcome-logo">${uiIcon('brand')}</div>
+        <div class="welcome-hero-copy">
+          <p class="welcome-kicker">ALGORITHM TRAINING TOOL</p>
+          <h2>开始今天的训练</h2>
+          <p class="welcome-sub">从左侧资料库选择题目、电子书或视频，或使用下方快捷入口开始。</p>
+        </div>
+      </header>
+      <div class="welcome-status-row">
+        ${countdownWelcomeHtml()}
+        <button type="button" class="welcome-activity" data-welcome-action="stats" title="查看学习热力图与详细统计">
+          <span class="welcome-activity-label">${uiIcon('flame', 'ui-icon--sm')}<span>${escapeHtml(activitySummaryText())}</span></span>
+          <span class="welcome-activity-go"><span>查看热力图</span>${uiIcon('arrow-right', 'ui-icon--sm')}</span>
+        </button>
+      </div>
+      <section class="welcome-section">
+        <div class="welcome-section-head"><h3>快捷入口</h3></div>
+        <div class="welcome-actions">
+          <button type="button" class="welcome-action" data-welcome-action="random">
+            <span class="welcome-action-icon">${uiIcon('dices', 'ui-icon--lg')}</span>
+            <span class="welcome-action-copy">
+              <span class="welcome-action-title">随机一题</span>
+              <span class="welcome-action-desc">${state.problems.length ? `从 ${state.problems.length} 题中抽一题` : '题库为空，可先爬取题目'}</span>
+            </span>
+            ${uiIcon('arrow-right', 'ui-icon--sm welcome-action-arrow')}
+          </button>
+          <button type="button" class="welcome-action" data-welcome-action="crawl">
+            <span class="welcome-action-icon">${uiIcon('globe', 'ui-icon--lg')}</span>
+            <span class="welcome-action-copy">
+              <span class="welcome-action-title">爬取题目</span>
+              <span class="welcome-action-desc">洛谷 / Codeforces，可指定文件夹</span>
+            </span>
+            ${uiIcon('arrow-right', 'ui-icon--sm welcome-action-arrow')}
+          </button>
+          <button type="button" class="welcome-action" data-welcome-action="import-ebook">
+            <span class="welcome-action-icon">${uiIcon('book-open', 'ui-icon--lg')}</span>
+            <span class="welcome-action-copy">
+              <span class="welcome-action-title">导入电子书</span>
+              <span class="welcome-action-desc">EPUB / PDF / TXT / Markdown / HTML</span>
+            </span>
+            ${uiIcon('arrow-right', 'ui-icon--sm welcome-action-arrow')}
+          </button>
+          <button type="button" class="welcome-action" data-welcome-action="import-video">
+            <span class="welcome-action-icon">${uiIcon('clapperboard', 'ui-icon--lg')}</span>
+            <span class="welcome-action-copy">
+              <span class="welcome-action-title">导入视频</span>
+              <span class="welcome-action-desc">MP4 / WebM / OGV / MOV，可放进文件夹</span>
+            </span>
+            ${uiIcon('arrow-right', 'ui-icon--sm welcome-action-arrow')}
+          </button>
+          <button type="button" class="welcome-action" data-welcome-action="new-folder">
+            <span class="welcome-action-icon">${uiIcon('folder-plus', 'ui-icon--lg')}</span>
+            <span class="welcome-action-copy">
+              <span class="welcome-action-title">新建文件夹</span>
+              <span class="welcome-action-desc">给题目、电子书和视频分类</span>
+            </span>
+            ${uiIcon('arrow-right', 'ui-icon--sm welcome-action-arrow')}
+          </button>
+          <button type="button" class="welcome-action" data-welcome-action="stats">
+            <span class="welcome-action-icon">${uiIcon('chart-column', 'ui-icon--lg')}</span>
+            <span class="welcome-action-copy">
+              <span class="welcome-action-title">学习统计</span>
+              <span class="welcome-action-desc">热力图 · 倒计时 · 文件夹进度</span>
+            </span>
+            ${uiIcon('arrow-right', 'ui-icon--sm welcome-action-arrow')}
+          </button>
+        </div>
+      </section>
+      ${recent.length ? `<section class="welcome-section welcome-recent"><div class="welcome-section-head"><h3>继续上次</h3></div><div class="welcome-recent-list">${recent.join('')}</div></section>` : ''}
+      <p class="welcome-foot">提交、评测与 AI 功能使用本机服务；网页版可通过 <b>start.bat</b> 启动。</p>
     </div>
-    ${recent.length ? `<div class="welcome-recent"><div class="welcome-recent-head">继续上次</div>${recent.join('')}</div>` : ''}
-    <p class="welcome-foot">提交 / 评测 / AI 使用本机服务；网页版可通过 <b>start.bat</b> 启动</p>
   `;
   tickCountdowns();
 }
@@ -732,9 +762,9 @@ function renderFolderStatsHtml() {
   const items = rows
     .map((row) => {
       const pct = row.problemCount ? Math.round((row.solvedCount / row.problemCount) * 100) : 0;
-      const indent = row.depth > 0 ? `<span class="folder-stat-indent">${'　'.repeat(row.depth)}└ </span>` : '';
+      const indent = row.depth > 0 ? ` style="padding-left:${Math.min(row.depth, 6) * 16}px"` : '';
       return `<button type="button" class="folder-stat-row" data-stat-folder="${escapeAttr(row.id)}" title="点击在左侧资料库中查看「${escapeAttr(row.path)}」">
-      <span class="folder-stat-name">${indent}📁 ${escapeHtml(row.name)}</span>
+      <span class="folder-stat-name"${indent}>${uiIcon('folder', 'ui-icon--sm')}<span>${escapeHtml(row.name)}</span></span>
       <span class="folder-stat-meta">${row.problemCount} 题${row.ebookCount ? ` · ${row.ebookCount} 本` : ''}${row.videoCount ? ` · ${row.videoCount} 个视频` : ''}</span>
       <span class="folder-stat-track"><span class="folder-stat-fill" style="width:${pct}%"></span></span>
       <span class="folder-stat-count">${row.problemCount ? `${row.solvedCount}/${row.problemCount}` : '—'}</span>

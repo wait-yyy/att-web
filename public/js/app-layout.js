@@ -329,6 +329,7 @@ function initPanelFloat() {
     floatBtn.classList.add('embedded');
     floatBtn.title = '还原嵌入到右侧栏';
     floatBtn.setAttribute('aria-label', '还原嵌入到右侧栏');
+    floatBtn.innerHTML = uiIcon('minimize-2', 'ui-icon--sm');
     saveState();
   }
 
@@ -343,6 +344,7 @@ function initPanelFloat() {
     floatBtn.classList.remove('embedded');
     floatBtn.title = '将面板弹出为独立可拖动的浮窗';
     floatBtn.setAttribute('aria-label', '弹出面板为独立浮窗');
+    floatBtn.innerHTML = uiIcon('maximize-2', 'ui-icon--sm');
     saveState();
   }
 
@@ -369,6 +371,7 @@ function initPanelFloat() {
     floatBtn.classList.toggle('embedded', embedded);
     floatBtn.title = embedded ? '还原嵌入到右侧栏' : '将面板弹出为独立可拖动的浮窗';
     floatBtn.setAttribute('aria-label', embedded ? '还原嵌入到右侧栏' : '弹出面板为独立浮窗');
+    floatBtn.innerHTML = uiIcon(embedded ? 'minimize-2' : 'maximize-2', 'ui-icon--sm');
   }
 
   floatBtn.addEventListener('click', handleFloatClick);

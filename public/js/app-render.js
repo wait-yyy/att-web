@@ -52,7 +52,7 @@ function problemFolderBadgeHtml(problem) {
     id="badgeProblemFolder"
     title="所属文件夹，点击可移动到其他文件夹"
   >
-    📁 ${info?.path || '未分类'}
+    ${raw(uiIcon('folder', 'ui-icon--sm'))}<span>${info?.path || '未分类'}</span>
   </button>`;
 }
 
@@ -100,12 +100,12 @@ function renderDiagnosticList(diagnostics) {
         data-diag-index="${index}"
         title="点击跳转到代码中的位置"
       >
-        <span class="diag-icon">!</span>
+        <span class="diag-icon">${raw(uiIcon('circle-alert', 'ui-icon--sm'))}</span>
         <span class="diag-content">
           <span class="diag-loc">${diagnosticLocationText(diag)}</span>
           <span class="diag-msg">${diag.message}</span>
         </span>
-        <span class="diag-jump">定位 ↗</span>
+        <span class="diag-jump"><span>定位</span>${raw(uiIcon('arrow-up-right', 'ui-icon--sm'))}</span>
       </button>`;
     })}
   </div>`;
@@ -140,7 +140,7 @@ function renderCompileErrorPanel(err, stage, diagnostics) {
     : '提示：请检查代码语法、缺少的头文件、变量声明等问题。常见原因：缺少 #include、变量未声明、括号不匹配等。';
   return html`<div class="compile-error-panel${runtime ? ' runtime' : ''}">
     <div class="compile-error-header">
-      <span class="err-icon">!</span>
+      <span class="err-icon">${raw(uiIcon('circle-alert'))}</span>
       <span class="err-title">${title}</span>
       ${count ? html`<span class="err-count">${count} 个错误</span>` : ''}
       <span class="err-stage">${stageLabel}</span>
@@ -155,7 +155,7 @@ function renderCompileErrorPanel(err, stage, diagnostics) {
 function renderRuntimeErrorBanner(diagnostics) {
   return html`<div class="compile-error-panel runtime">
     <div class="compile-error-header">
-      <span class="err-icon">!</span>
+      <span class="err-icon">${raw(uiIcon('circle-alert'))}</span>
       <span class="err-title">运行时错误</span>
       <span class="err-count">${diagnostics.length} 处</span>
       <span class="err-stage">程序运行阶段</span>
@@ -246,7 +246,7 @@ function renderSamples() {
   document.getElementById('sampleCount').textContent = `共 ${tests.length} 组用例`;
   const body = document.getElementById('samplesBody');
   if (!tests.length) {
-    body.innerHTML = html`<p style="color:var(--fg3);text-align:center;padding:20px">暂无用例，点击「+ 新增用例」</p>`;
+    body.innerHTML = html`<p class="panel-empty">暂无用例，点击「新增」添加</p>`;
     if (typeof syncPanelToWindow === 'function') syncPanelToWindow();
     return;
   }
@@ -321,11 +321,11 @@ function updateLineNumbers() {
 }
 
 // 原题链接：只接受 http(s) 地址，在新窗口 / 系统浏览器中打开
-function problemSourceLink(url, label = '原题链接 ↗') {
+function problemSourceLink(url, label = '原题链接') {
   const safe = safeHttpUrl(url);
   if (!safe) return '';
   return html`<a class="problem-source-link" href="${safe}" target="_blank" rel="noopener noreferrer" title="${safe}"
-    >${label}</a
+    ><span>${label}</span>${raw(uiIcon('external-link', 'ui-icon--sm'))}</a
   >`;
 }
 

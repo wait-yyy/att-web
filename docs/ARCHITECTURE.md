@@ -82,9 +82,9 @@ ATT 有两种共享同一套服务端代码的运行形态。
 点击资料库电子书时拉取章节 JSON，在题目工作区内显示 `#readerView`（目录、章节下拉框、进度、上一页/下一页、定位、关闭）。
 
 - **PDF 模式**：章节包含 `.pdf-page` 时进入，把所有章节的页面 HTML 连续拼接到 `#readerContent`，通过页面元素 `data-page` 建立页码到章节的映射；工具栏显示缩放（`data-zoom` 控制页面宽度，适应宽度最大 900 px，固定档位 75%–200% 可横向滚动）与页码输入框，滚动时用 `requestAnimationFrame` 检测当前页并同步目录高亮、章节下拉框与进度，`scrollToPdfPage` 负责定位，页面图片加载失败时加 `.pdf-page-failed` 并可点击重试。
-- **其他格式**：显示字号（A−/A+）、阅读宽度（`data-width`：680/840/1060 px）与主题（`.reader-theme-dark/sepia/light` 覆盖阅读器内 CSS 变量）。
+- **其他格式**：显示字号调节按钮、阅读宽度（`data-width`：680/840/1060 px）与主题（`.reader-theme-dark/sepia/light` 覆盖阅读器内 CSS 变量）。
 
-进度与设置分别保存在 `localStorage` 的 `att-reader-progress`（按书记录章节/页码与滚动比例，PDF 额外记录 `pdfPage` 与整本 `ratio`）与 `att-reader-settings`（字号、目录显隐、主题、宽度与 PDF 缩放）。标题栏显示格式、页数/章节数、`原版渲染`/`文字模式` 徽章与所属文件夹标签（`ATTLibrary.getEbookFolder`）。「📁 定位」会关闭阅读器并调用 `ATTLibrary.revealEbook` 展开、选中并滚动到该书。
+进度与设置分别保存在 `localStorage` 的 `att-reader-progress`（按书记录章节/页码与滚动比例，PDF 额外记录 `pdfPage` 与整本 `ratio`）与 `att-reader-settings`（字号、目录显隐、主题、宽度与 PDF 缩放）。标题栏显示格式、页数/章节数、`原版渲染`/`文字模式` 徽章与所属文件夹标签（`ATTLibrary.getEbookFolder`）。「定位」会关闭阅读器并调用 `ATTLibrary.revealEbook` 展开、选中并滚动到该书。
 
 阅读器与做题区互斥：打开时隐藏 `#problemTab` 与口胡工作区，`app.js` 的 `judge` / `runCode` / `compileCode` 和做题快捷键会通过 `isReaderActive()` 跳过，`selectProblem` 会调用 `ATTEbookReader.hide()` 关闭阅读器。
 
@@ -130,7 +130,7 @@ ATT 有两种共享同一套服务端代码的运行形态。
 
 ### 主题、透明度与自定义背景
 
-`public/js/theme.js` 负责外观设置：`att-theme` 保存四套主题（写入 `body[data-theme]` 并设置 `colorScheme`），`att-window-opacity` 在桌面端经 `attDesktop.setOpacity` 调整主窗口与面板窗口透明度；自定义背景通过文件选择读入本机图片，经 canvas 缩放并压成 WebP/JPEG（上限约 3.2MB data URL）存入 `att-custom-bg`，遮罩深浅存入 `att-custom-bg-dim`，通过 `body.has-custom-bg` 与 `--custom-bg-image` / `--custom-bg-mask-alpha` 叠加在主题底色之上（浅色主题用白色遮罩基色 `--custom-bg-mask-rgb`），`themes.css` 中更高的选择器优先级保证浅色主题下也能覆盖默认渐变。
+`public/js/theme.js` 负责外观设置：`att-theme` 保存四套主题（写入 `body[data-theme]` 并设置 `colorScheme`），`att-window-opacity` 在桌面端经 `attDesktop.setOpacity` 调整主窗口与面板窗口透明度；自定义背景通过文件选择读入本机图片，经 canvas 缩放并压成 WebP/JPEG（上限约 3.2MB data URL）存入 `att-custom-bg`，遮罩深浅存入 `att-custom-bg-dim`，通过 `body.has-custom-bg` 与 `--custom-bg-image` / `--custom-bg-mask-alpha` 叠加在主题底色之上（浅色主题用白色遮罩基色 `--custom-bg-mask-rgb`），`themes.css` 中更高的选择器优先级保证浅色主题下也能覆盖默认底色。
 
 桌面窗口的最大化 / 还原由 `src/desktop/main.js` 的 `toggleMainWindowMaximize` 处理：最大化前记录窗口边界（`normalWindowBounds`），还原时调用 `unmaximize()` 并在透明度/无边框窗口未恢复原尺寸时用 `setBounds` 兜底，同时通过 `att:window-state` 推送状态同步标题栏按钮图标。
 
