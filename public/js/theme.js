@@ -21,13 +21,25 @@
   let backgroundBusy = false;
 
   function storageGet(key) {
-    try { return localStorage.getItem(key); } catch (e) { return null; }
+    try {
+      return localStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
   }
   function storageSet(key, value) {
-    try { localStorage.setItem(key, value); } catch (e) { /* 忽略 */ }
+    try {
+      localStorage.setItem(key, value);
+    } catch (e) {
+      /* 忽略 */
+    }
   }
   function storageRemove(key) {
-    try { localStorage.removeItem(key); } catch (e) { /* 忽略 */ }
+    try {
+      localStorage.removeItem(key);
+    } catch (e) {
+      /* 忽略 */
+    }
   }
 
   function applyTheme(theme) {
@@ -156,11 +168,19 @@
     // 已经足够小的图片（如小尺寸 PNG/WebP）直接使用原图，避免无谓重编码
     if (source.length <= 900 * 1024 && /^data:image\/(png|webp|jpeg|jpg)/i.test(source)) return source;
     const attempts = [
-      [1920, 0.85], [1920, 0.75], [1600, 0.7], [1440, 0.62], [1280, 0.55],
+      [1920, 0.85],
+      [1920, 0.75],
+      [1600, 0.7],
+      [1440, 0.62],
+      [1280, 0.55],
     ];
     for (const [maxSide, quality] of attempts) {
       let encoded = '';
-      try { encoded = encodeImage(image, maxSide, quality); } catch (e) { encoded = ''; }
+      try {
+        encoded = encodeImage(image, maxSide, quality);
+      } catch (e) {
+        encoded = '';
+      }
       if (encoded && encoded.length <= MAX_BG_DATAURL_LENGTH && /^data:image\//i.test(encoded)) {
         return encoded;
       }
@@ -229,7 +249,11 @@
         const file = bgInput.files && bgInput.files[0];
         handleBackgroundFile(file).finally(() => {
           // 允许再次选择同一张图片
-          try { bgInput.value = ''; } catch (e) { /* 忽略 */ }
+          try {
+            bgInput.value = '';
+          } catch (e) {
+            /* 忽略 */
+          }
         });
       });
     }

@@ -37,7 +37,10 @@ test('语法高亮：C++ 关键字、类型、注释、预处理与转义', () =
 
 test('语法高亮：Python 内置函数与三引号字符串', () => {
   const { ATTSyntax } = loadModule('syntax-highlight.js');
-  const html = ATTSyntax.highlightToHtml('def solve(n):\n    """文档"""\n    return [x for x in range(n)] # ok', 'python');
+  const html = ATTSyntax.highlightToHtml(
+    'def solve(n):\n    """文档"""\n    return [x for x in range(n)] # ok',
+    'python',
+  );
   assert.match(html, /<span class="tok-keyword">def<\/span>/);
   assert.match(html, /<span class="tok-function">solve<\/span>/);
   assert.match(html, /<span class="tok-string">&quot;&quot;&quot;文档&quot;&quot;&quot;<\/span>/);
@@ -73,8 +76,9 @@ test('页面已接入语法高亮层、补全脚本且 core.js 最先加载', ()
   assert.ok(syntaxIndex > 0 && autoIndex > 0 && appIndex > syntaxIndex && appIndex > autoIndex);
 
   const appJs = fs.readFileSync(path.join(root, 'public', 'js', 'app.js'), 'utf8');
+  const appRenderJs = fs.readFileSync(path.join(root, 'public', 'js', 'app-render.js'), 'utf8');
   assert.match(appJs, /ATTAutoComplete\?\.handleKeyDown/);
-  assert.match(appJs, /ATTSyntax\?\.refresh/);
+  assert.match(appRenderJs, /ATTSyntax\?\.refresh/);
 
   const themes = fs.readFileSync(path.join(root, 'public', 'css', 'themes.css'), 'utf8');
   assert.match(themes, /body\.has-custom-bg\[data-theme\]/);
