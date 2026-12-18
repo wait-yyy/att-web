@@ -177,7 +177,7 @@ ATT 有两种共享同一套服务端代码的运行形态。
 
 服务端由 `src/server/services/study-quiz.js` 与 `http-server.js` 的 `POST /api/study-quiz` 实现。
 
-- **电子书分支**：按 `pageStart/pageEnd`（PDF 分页阅读模式）或 `chapterStart/chapterEnd`（其他格式与纯文字模式的 PDF，从 1 开始）调用 `extractEbookMaterial` 提取文字；PDF 优先读取书的 `textPages`，旧书回退到从章节 HTML 的 `.pdf-page[data-page]` 拆分文字，扫描版 / 无文字层的旧图片 PDF 返回 422 提示重新导入；材料超过 10000 字时截断并返回 `meta.truncated`。
+- **电子书分支**：按 `pageStart/pageEnd`（PDF 分页阅读模式）或 `chapterStart/chapterEnd`（其他格式与纯文字模式的 PDF，从 1 开始）调用 `extractEbookMaterial`（第三参数可传 `loadPageImage`）提取文字；PDF 优先读取书的 `textPages`，旧书回退到从章节 HTML 的 `.pdf-page[data-page]` 拆分文字；若所选页没有文字层但存在页面截图（旧版图片模式导入或扫描版 PDF），由 http-server 读取本书 `assets` 目录图片作为 frames 交给支持视觉的模型（最多 10 页，`meta.imagePages` 记录页号）；文字与截图都不可用时返回 422；材料超过 10000 字时截断并返回 `meta.truncated`。
 - **视频分支**：`extractVideoMaterial` 校验时间段、补充文字（上限 4000 字）与帧数据（`image/jpeg` / `png` / `webp`、单帧上限 2 MB、最多 10 帧，接受 data URL 或纯 base64）。
 - **消息构建**：`buildQuizMessages` 生成要求输出 `{"questions":[{"question","answer","hint"}]}` 的提示词，视频帧以 `{ type: "image", mime, data }` 块附在 user 消息中。
 - **协议转换**：`llm.js` 的 `convertMessages` 按协议转换为 Chat Completions 的 `image_url`、Anthropic Messages 的 `image` base64 块或 Responses 的 `input_image`。

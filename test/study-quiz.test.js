@@ -91,6 +91,46 @@ test('extractEbookMaterial handles text chapters, PDF text layers and legacy PDF
   };
   assert.throws(() => extractEbookMaterial(imageOnlyPdf, { pageStart: 1, pageEnd: 1 }), /没有可提取的文字/);
 
+  // 有页面截图加载器时，无文字页（旧版/扫描版导入）改为把页面截图作为 frames 交给视觉模型
+  const imageMaterial = extractEbookMaterial(
+    imageOnlyPdf,
+    { pageStart: 1, pageEnd: 2 },
+    {
+      loadPageImage: (src) => (src === '/a.png' ? { mime: 'image/png', data: 'QUJD' } : null),
+    },
+  );
+  assert.equal(imageMaterial.label, '《扫描版》第 1–2 页');
+  assert.equal(imageMaterial.text, '');
+  assert.deepEqual(imageMaterial.frames, [{ page: 1, mime: 'image/png', data: 'QUJD' }]);
+  assert.equal(imageMaterial.meta.imagePageCount, 1);
+  assert.deepEqual(imageMaterial.meta.imagePages, [1]);
+
+  // 同一范围里既有文字页又有图片页时两者都保留
+  const mixedPdf = {
+    meta: { title: '混合 PDF', format: 'pdf', pageCount: 2 },
+    chapters: [
+      {
+        title: '第 1–2 页',
+        html: '<div class="pdf-page pdf-page-text" data-page="1"><p>文字页内容</p></div><div class="pdf-page" data-page="2"><img src="/api/ebooks/abc/assets/2.webp"></div>',
+      },
+    ],
+  };
+  const mixedMaterial = extractEbookMaterial(
+    mixedPdf,
+    { pageStart: 1, pageEnd: 2 },
+    {
+      loadPageImage: (src) => (src === '/api/ebooks/abc/assets/2.webp' ? { mime: 'image/webp', data: 'REVG' } : null),
+    },
+  );
+  assert.match(mixedMaterial.text, /文字页内容/);
+  assert.deepEqual(mixedMaterial.frames, [{ page: 2, mime: 'image/webp', data: 'REVG' }]);
+
+  // 截图加载失败时仍然给出明确报错
+  assert.throws(
+    () => extractEbookMaterial(imageOnlyPdf, { pageStart: 1, pageEnd: 1 }, { loadPageImage: () => null }),
+    /没有可提取的文字.*截图也读取失败/,
+  );
+
   const longBook = {
     meta: { title: '长书', format: 'txt' },
     chapters: [{ title: '正文', html: `<p>${'算法'.repeat(9000)}</p>` }],
@@ -158,6 +198,30 @@ test('buildQuizMessages and LLM multimodal conversion build valid protocol paylo
   assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('生成 3 道')));
   assert.ok(blocks.some((block) => block.type === 'text' && block.text.includes('00:05')));
   assert.ok(blocks.some((block) => block.type === 'image' && block.data === 'QUJD'));
+
+  const ebookMessages = buildQuizMessages({
+    kind: 'ebook',
+    count: 2,
+    title: '扫描讲义',
+    label: '《扫描讲义》第 1–2 页',
+    text: '',
+    frames: [{ page: 1, mime: 'image/webp', data: 'QUJD' }],
+  });
+  const ebookBlocks = ebookMessages[0].content;
+  assert.match(ebookBlocks[0].text, /无文字层的图片页/);
+  assert.ok(ebookBlocks.some((block) => block.type === 'text' && block.text === '第 1 页截图'));
+  assert.ok(ebookBlocks.some((block) => block.type === 'image' && block.data === 'QUJD'));
+
+  const mixedMessages = buildQuizMessages({
+    kind: 'ebook',
+    count: 2,
+    label: '《混合》第 1–2 页',
+    text: '[第 1 页]\n正文内容',
+    frames: [{ page: 2, mime: 'image/png', data: 'REVG' }],
+  });
+  assert.match(mixedMessages[0].content[0].text, /第 2 页没有可提取的文字/);
+  assert.match(mixedMessages[0].content[0].text, /正文内容/);
+  assert.equal(mixedMessages[0].content.filter((block) => block.type === 'image').length, 1);
 
   const chat = llm.convertMessages('chat/completions', messages);
   assert.deepEqual(chat[0].content[chat[0].content.length - 1], {
@@ -248,6 +312,22 @@ test('study quiz service validates config, calls llmChat and wraps failures', as
     failing.generate({ kind: 'ebook', text: 'x', llmConfig: okConfig }),
     (error) => error instanceof StudyQuizError && error.statusCode === 502 && /AI 生成失败/.test(error.message),
   );
+
+  // 无文字层 PDF 走图片输入且模型不支持视觉时，提示换视觉模型或重新导入
+  const noVision = createStudyQuizService({
+    llmChat: async () => {
+      throw new Error('HTTP 400 · unknown variant `image_url`, expected `text`');
+    },
+  });
+  await assert.rejects(
+    noVision.generate({
+      kind: 'ebook',
+      text: '',
+      frames: [{ page: 1, mime: 'image/png', data: 'QUJD' }],
+      llmConfig: okConfig,
+    }),
+    (error) => error instanceof StudyQuizError && /不支持图片输入/.test(error.message),
+  );
 });
 
 test('study quiz HTTP API extracts ebook range, accepts video frames/notes and validates errors', async () => {
@@ -306,6 +386,36 @@ test('study quiz HTTP API extracts ebook range, accepts video frames/notes and v
     assert.equal(captured.config.apiKey, 'sk-test');
     assert.match(captured.messages[0].content[0].text, /复杂度描述算法/);
     assert.doesNotMatch(captured.messages[0].content[0].text, /快速排序/);
+
+    // 旧版本以图片方式导入、没有 textPages 的 PDF：服务端读取保存的页面截图交给模型
+    const legacyId = 'legacy0000000000';
+    const legacyAsset = `${'a'.repeat(32)}.webp`;
+    const ebookRoot = path.join(dataDir, 'ebooks');
+    fs.mkdirSync(path.join(ebookRoot, legacyId), { recursive: true });
+    fs.writeFileSync(path.join(ebookRoot, legacyId, legacyAsset), Buffer.from('RIFFxxxxWEBP'));
+    fs.writeFileSync(
+      path.join(ebookRoot, `${legacyId}.json`),
+      JSON.stringify({
+        meta: { id: legacyId, title: '旧版导入 PDF', format: 'pdf', renderMode: 'image', pageCount: 1 },
+        chapters: [
+          {
+            title: '第 1 页',
+            html: `<div class="pdf-page" data-page="1"><img src="/api/ebooks/${legacyId}/assets/${legacyAsset}" alt="第 1 页"></div>`,
+          },
+        ],
+      }),
+    );
+    captured = null;
+    const legacyQuiz = await fetch(`${base}/api/study-quiz`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: 'ebook', ebookId: legacyId, pageStart: 1, pageEnd: 1, count: 2, llmConfig }),
+    });
+    const legacyData = await legacyQuiz.json();
+    assert.equal(legacyQuiz.status, 200);
+    assert.equal(legacyData.ok, true);
+    assert.equal(legacyData.meta.imagePageCount, 1);
+    assert.equal(captured.messages[0].content.filter((block) => block.type === 'image').length, 1);
 
     const videoQuiz = await fetch(`${base}/api/study-quiz`, {
       method: 'POST',

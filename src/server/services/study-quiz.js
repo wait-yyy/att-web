@@ -8,6 +8,7 @@ const MAX_VIDEO_NOTES = 4000;
 const MAX_FRAMES = 10;
 const MAX_FRAME_BYTES = 2 * 1024 * 1024;
 const FRAME_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const MAX_PAGE_IMAGES = MAX_FRAMES;
 
 class StudyQuizError extends Error {
   constructor(message, statusCode = 400) {
@@ -99,13 +100,31 @@ function extractPdfPageTextsFromChapters(chapters) {
   return pages.map((item) => item || '');
 }
 
+// 图片模式的 PDF 每页是 <div class="pdf-page" data-page="N"><img src="..."></div>。
+// 旧版本导入的 PDF 没有保存 textPages，或本身就是扫描版时，没有文字层可用，
+// 此时把页面截图交给支持视觉的模型识别，避免只能让用户删除重导。
+function extractPdfPageImageSources(chapters) {
+  const combined = (Array.isArray(chapters) ? chapters : []).map((chapter) => String(chapter?.html || '')).join('\n');
+  const pages = [];
+  const pattern =
+    /<div class="pdf-page(?:\s[^"]*)?"[^>]*data-page="(\d+)"[^>]*>([\s\S]*?)(?=<div class="pdf-page(?:\s[^"]*)?"|$)/g;
+  let match;
+  while ((match = pattern.exec(combined)) !== null) {
+    const page = Number(match[1]);
+    if (!Number.isInteger(page) || page < 1) continue;
+    const img = /<img\b[^>]*\bsrc="([^"]+)"/i.exec(match[2]);
+    if (img && img[1]) pages[Math.max(0, page - 1)] = decodeHtmlEntities(img[1]);
+  }
+  return pages.map((item) => item || '');
+}
+
 function parsePositiveInt(value) {
   if (typeof value === 'number') return Number.isInteger(value) ? value : NaN;
   if (typeof value === 'string' && /^\d+$/.test(value.trim())) return Number(value.trim());
   return NaN;
 }
 
-function extractEbookMaterial(book, options = {}) {
+function extractEbookMaterial(book, options = {}, context = {}) {
   const meta = book?.meta || {};
   const chapters = Array.isArray(book?.chapters) ? book.chapters : [];
   const title = String(meta.title || '电子书').slice(0, 160);
@@ -114,11 +133,17 @@ function extractEbookMaterial(book, options = {}) {
   // PDF 默认按页码出题；只有明确传入章节范围（文字模式 PDF 的阅读器没有分页视图）时才走章节提取
   if (meta.format === 'pdf' && (wantsPageRange || !wantsChapterRange)) {
     const storedPages = Array.isArray(book?.textPages) ? book.textPages : null;
-    const hasStoredText = storedPages && storedPages.some((text) => String(text || '').trim());
-    const pageTexts = hasStoredText ? storedPages : extractPdfPageTextsFromChapters(chapters);
+    const chapterPages = extractPdfPageTextsFromChapters(chapters);
+    const pageImages = extractPdfPageImageSources(chapters);
+    const pageTexts = [];
+    const storedCount = storedPages?.length || 0;
+    for (let index = 0; index < Math.max(storedCount, chapterPages.length); index += 1) {
+      pageTexts[index] = String(storedPages?.[index] || '').trim() || chapterPages[index] || '';
+    }
     const total = Math.max(
       Number.isFinite(Number(meta.pageCount)) ? Number(meta.pageCount) : 0,
       pageTexts.length,
+      pageImages.length,
       chapters.length,
     );
     const start = parsePositiveInt(options.pageStart);
@@ -129,18 +154,51 @@ function extractEbookMaterial(book, options = {}) {
       throw new StudyQuizError(`页码范围需在 1–${total} 之间，且起始页不能大于结束页`);
     }
     const parts = [];
+    const imagePages = [];
     for (let page = start; page <= end; page += 1) {
       const text = String(pageTexts[page - 1] || '').trim();
       if (text) parts.push(`[第 ${page} 页]\n${text}`);
+      else if (pageImages[page - 1]) imagePages.push({ page, src: pageImages[page - 1] });
     }
-    if (!parts.length) {
-      throw new StudyQuizError(
-        '选中的页面没有可提取的文字。这本 PDF 可能是扫描版或由旧版本以图片方式导入，请删除后重新导入；扫描版 PDF 暂不支持文字出题。',
-        422,
-      );
+    const loadPageImage = typeof context.loadPageImage === 'function' ? context.loadPageImage : null;
+    const frames = [];
+    let imagePagesTruncated = false;
+    if (loadPageImage) {
+      for (const item of imagePages) {
+        if (frames.length >= MAX_PAGE_IMAGES) {
+          imagePagesTruncated = true;
+          break;
+        }
+        let image = null;
+        try {
+          image = loadPageImage(item.src);
+        } catch {
+          image = null;
+        }
+        if (!image || !image.data || !FRAME_MIMES.has(image.mime)) continue;
+        frames.push({ page: item.page, mime: image.mime, data: String(image.data) });
+      }
+    }
+    if (!parts.length && !frames.length) {
+      const message = imagePages.length
+        ? '选中的页面没有可提取的文字，页面截图也读取失败。请删除这本电子书后重新导入 PDF（新版本会保留文字层）再试。'
+        : '选中的页面没有可提取的文字。这本 PDF 可能是扫描版或由旧版本以图片方式导入，请删除后重新导入；扫描版 PDF 暂不支持文字出题。';
+      throw new StudyQuizError(message, 422);
     }
     const label = start === end ? `《${title}》第 ${start} 页` : `《${title}》第 ${start}–${end} 页`;
-    return trimRangeText(parts.join('\n\n'), label, { unit: 'page', start, end, total });
+    const trimmed = trimRangeText(parts.join('\n\n'), label, { unit: 'page', start, end, total });
+    if (!frames.length) return trimmed;
+    // 有文字页时照常合并文字；无文字页的截图交由视觉模型识别
+    return {
+      ...trimmed,
+      frames,
+      meta: {
+        ...trimmed.meta,
+        imagePages: frames.map((frame) => frame.page),
+        imagePageCount: frames.length,
+        imagePagesTruncated,
+      },
+    };
   }
   const total = chapters.length;
   if (!total) throw new StudyQuizError('这本电子书没有可用的章节', 422);
@@ -247,9 +305,27 @@ function buildQuizMessages(input) {
 
   if (kind === 'ebook') {
     const text = String(input.text || '').trim();
-    blocks.push({
-      type: 'text',
-      text: `${rules}\n\n材料来源：${label}\n\n材料正文：\n${text}`,
+    const frames = Array.isArray(input.frames) ? input.frames : [];
+    if (!frames.length) {
+      blocks.push({
+        type: 'text',
+        text: `${rules}\n\n材料来源：${label}\n\n材料正文：\n${text}`,
+      });
+      return [{ role: 'user', content: blocks }];
+    }
+    const pages = frames.map((frame, index) => `第 ${frame.page || index + 1} 页`).join('、');
+    const intro = [
+      rules,
+      '',
+      text
+        ? `材料来源：${label}。${pages}没有可提取的文字，以下附上这些页面的截图，请结合文字内容与截图中可见的文字、公式、图表出题，不要臆测画面中无法确认的细节。`
+        : `材料来源：${label}。所选页面为无文字层的图片页，以下附上 ${frames.length} 张页面截图，请结合截图中可见的文字、公式、图表出题，不要臆测画面中无法确认的细节。`,
+      ...(text ? ['', '可提取的文字页内容：', text] : []),
+    ].join('\n');
+    blocks.push({ type: 'text', text: intro });
+    frames.forEach((frame, index) => {
+      blocks.push({ type: 'text', text: `第 ${frame.page || index + 1} 页截图` });
+      blocks.push({ type: 'image', mime: frame.mime, data: frame.data });
     });
     return [{ role: 'user', content: blocks }];
   }
@@ -365,7 +441,12 @@ function createStudyQuizService({ llmChat = llm.llmChat } = {}) {
     try {
       raw = await llmChat(config, messages, 2048);
     } catch (error) {
-      const detail = String(error?.message || '未知错误').slice(0, 300);
+      let detail = String(error?.message || '未知错误').slice(0, 300);
+      const usedPageImages = kind === 'ebook' && Array.isArray(request.frames) && request.frames.length > 0;
+      if (usedPageImages && /(image|vision|multimodal|图片|视觉|image_url)/i.test(detail)) {
+        detail +=
+          '。当前模型可能不支持图片输入：请在「设置 → LLM 接口」改用支持视觉的模型，或删除该书后重新导入 PDF 以提取文字层';
+      }
       throw new StudyQuizError(`AI 生成失败：${detail}`, 502);
     }
     const text = typeof raw === 'string' ? raw : raw?.text;
