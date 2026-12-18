@@ -84,6 +84,33 @@ test('页面已接入语法高亮层、补全脚本且 core.js 最先加载', ()
   assert.match(themes, /body\.has-custom-bg\[data-theme\]/);
   assert.match(themes, /--syn-keyword/);
   assert.match(themes, /--custom-bg-mask-rgb: 255, 255, 255/);
+  // 自定义背景 · 面板透明度：代码编辑区与右侧样例 / 结果面板使用 --panel-opacity 混色
+  assert.match(themes, /--panel-opacity/);
+  assert.match(themes, /body\.has-custom-bg \.editor-input-wrap/);
+  assert.match(themes, /body\.has-custom-bg \.tc-card/);
+  assert.match(themes, /body\.has-custom-bg \.results-panel:not\(\.floated\)/);
+  assert.match(html, /id="bgPanelRow"/);
+  assert.match(html, /id="bgPanelSlider"/);
+  const themeJs = fs.readFileSync(path.join(root, 'public', 'js', 'theme.js'), 'utf8');
+  assert.match(themeJs, /att-custom-bg-panel/);
+  assert.match(themeJs, /--panel-opacity/);
+});
+
+test('题面翻译工具栏位于顶栏，随题目视图显隐且不在题面正文内', () => {
+  const root = path.join(__dirname, '..');
+  const html = fs.readFileSync(path.join(root, 'public', 'index.html'), 'utf8');
+  const headerIndex = html.indexOf('class="main-header"');
+  const translateIndex = html.indexOf('id="headerTranslate"');
+  const tabsIndex = html.indexOf('class="tabs"');
+  assert.ok(headerIndex >= 0 && translateIndex > headerIndex, 'headerTranslate 应在 .main-header 内');
+  assert.ok(translateIndex < tabsIndex, 'headerTranslate 应在标签栏之前');
+  const translateJs = fs.readFileSync(path.join(root, 'public', 'js', 'translate.js'), 'utf8');
+  assert.doesNotMatch(translateJs, /class="translate-toolbar"/);
+  assert.match(translateJs, /headerTranslate/);
+  assert.match(translateJs, /observeHeaderTranslate/);
+  const translateCss = fs.readFileSync(path.join(root, 'public', 'css', 'translate.css'), 'utf8');
+  assert.match(translateCss, /\.header-translate\b/);
+  assert.doesNotMatch(translateCss, /\.translate-toolbar\b/);
 });
 
 test('口胡 Skill 允许补全常规框架代码，仅限制编造关键算法步骤', () => {

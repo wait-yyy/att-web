@@ -219,3 +219,30 @@ body.has-custom-bg[data-theme] {
     var(--custom-bg-image) center / cover no-repeat fixed,
     var(--app-bg);
 }
+
+/* 自定义背景 · 可调面板透明度：让代码编辑区与右侧样例 / 结果面板透出背景。
+   仅在使用自定义背景时生效；--panel-opacity 由 theme.js 写入百分比（0% 全透明，100% 不透明）。 */
+body.has-custom-bg .code-toolbar,
+body.has-custom-bg .line-numbers,
+body.has-custom-bg .panel-tabs,
+body.has-custom-bg .panel-mini-header,
+body.has-custom-bg .results-header,
+body.has-custom-bg .tc-card,
+body.has-custom-bg .sub-card,
+body.has-custom-bg .test-case,
+body.has-custom-bg .compile-error-panel,
+body.has-custom-bg .tc-src-badge {
+  background: color-mix(in srgb, var(--bg2) var(--panel-opacity, 100%), transparent);
+}
+body.has-custom-bg .results-panel:not(.floated),
+body.has-custom-bg .editor-input-wrap,
+body.has-custom-bg .tc-textarea,
+body.has-custom-bg .code-view,
+body.has-custom-bg .test-case-body pre,
+body.has-custom-bg .compile-raw pre,
+body.has-custom-bg .diag-item {
+  background: color-mix(in srgb, var(--bg) var(--panel-opacity, 100%), transparent);
+}
+body.has-custom-bg .tc-card-head {
+  background: color-mix(in srgb, var(--tc-head-bg) var(--panel-opacity, 100%), transparent);
+}

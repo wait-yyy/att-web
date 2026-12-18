@@ -131,40 +131,40 @@
     `;
   }
 
-  function renderProblemDescription() {
-    const problem = currentProblem();
-    if (!problem) return;
-    const desc = $('problemDesc');
-    const target = state.translateTarget === 'en' ? 'en' : 'zh-CN';
-    state.translateTarget = target;
-    const cached = state.translationCache.get(translationKey(problem, target));
-    if (state.showTranslation && !cached) state.showTranslation = false;
-    const view = currentTranslationView();
-    const busy = [...state.translateRequests.values()].some(
-      (request) => request.problemId === problem.id && request.targetLang === target,
-    );
+  // 顶栏操作组只在「题目」页可见且有当前题目时显示
+  function isProblemViewVisible() {
+    const problemTab = $('problemTab');
+    if (!problemTab || problemTab.style.display === 'none') return false;
+    const activeTab = document.querySelector('.tabs .tab.active');
+    return !activeTab || activeTab.dataset.tab === 'problem';
+  }
+
+  function syncHeaderTranslate() {
+    const bar = $('headerTranslate');
+    if (!bar) return;
+    bar.hidden = !(currentProblem() && isProblemViewVisible());
+  }
+
+  function renderHeaderTranslate(problem, target, cached, busy) {
+    const bar = $('headerTranslate');
+    if (!bar) return;
     const toggleText = state.showTranslation ? '查看原文' : '查看译文';
     const translateLabel = busy ? '翻译中…' : cached ? '重新翻译' : '翻译题面';
-
-    desc.innerHTML = `
-      <div class="translate-toolbar">
-        <select id="translateEngine" title="翻译引擎">
-          <option value="free">免费翻译</option>
-          <option value="ai">AI 翻译</option>
-        </select>
-        <select id="translateTarget" title="翻译目标语言">
-          <option value="zh-CN">翻译成中文</option>
-          <option value="en">Translate to English</option>
-        </select>
-        <button class="btn btn-ghost btn-sm" id="btnTranslateProblem" ${busy ? 'disabled' : ''}>
-          ${uiIcon(busy ? 'loader-circle' : 'languages', 'ui-icon--sm')}<span class="btn-label">${translateLabel}</span>
-        </button>
-        ${cached ? `<button class="btn btn-ghost btn-sm" id="btnToggleTranslation">${uiIcon('eye', 'ui-icon--sm')}<span class="btn-label">${toggleText}</span></button>` : ''}
-        <span class="translate-status" id="translateStatus" style="color:var(--${state.translateTone})">${escapeHtml(state.translateStatus)}</span>
-      </div>
-      ${problemDescriptionHTML(view, target, state.showTranslation)}
+    bar.innerHTML = `
+      <select id="translateEngine" title="翻译引擎" aria-label="翻译引擎">
+        <option value="free">免费翻译</option>
+        <option value="ai">AI 翻译</option>
+      </select>
+      <select id="translateTarget" title="翻译目标语言" aria-label="翻译目标语言">
+        <option value="zh-CN">翻译成中文</option>
+        <option value="en">Translate to English</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" id="btnTranslateProblem" type="button" ${busy ? 'disabled' : ''}>
+        ${uiIcon(busy ? 'loader-circle' : 'languages', 'ui-icon--sm')}<span class="btn-label">${translateLabel}</span>
+      </button>
+      ${cached ? `<button class="btn btn-ghost btn-sm" id="btnToggleTranslation" type="button">${uiIcon('eye', 'ui-icon--sm')}<span class="btn-label">${toggleText}</span></button>` : ''}
+      <span class="translate-status" id="translateStatus" title="${escapeHtml(state.translateStatus)}" style="color:var(--${state.translateTone})">${escapeHtml(state.translateStatus)}</span>
     `;
-
     $('translateTarget').value = target;
     const engineSelect = $('translateEngine');
     engineSelect.value = state.translateEngine === 'ai' ? 'ai' : 'free';
@@ -187,6 +187,30 @@
       }
       renderProblemDescription();
     });
+  }
+
+  function renderProblemDescription() {
+    const problem = currentProblem();
+    const bar = $('headerTranslate');
+    if (!problem) {
+      if (bar) {
+        bar.innerHTML = '';
+        bar.hidden = true;
+      }
+      return;
+    }
+    const desc = $('problemDesc');
+    const target = state.translateTarget === 'en' ? 'en' : 'zh-CN';
+    state.translateTarget = target;
+    const cached = state.translationCache.get(translationKey(problem, target));
+    if (state.showTranslation && !cached) state.showTranslation = false;
+    const view = currentTranslationView();
+    const busy = [...state.translateRequests.values()].some(
+      (request) => request.problemId === problem.id && request.targetLang === target,
+    );
+    renderHeaderTranslate(problem, target, cached, busy);
+    syncHeaderTranslate();
+    desc.innerHTML = problemDescriptionHTML(view, target, state.showTranslation);
     updateMainTitle();
   }
 
@@ -528,8 +552,27 @@
     }
   }
 
+  // 题目视图切换（欢迎页 / 阅读器 / 视频 / 口胡 / 切换顶部标签）都会改动 DOM，监听后同步顶栏翻译组显隐
+  function observeHeaderTranslate() {
+    syncHeaderTranslate();
+    if (typeof MutationObserver !== 'function') return;
+    const problemTab = $('problemTab');
+    if (problemTab) {
+      new MutationObserver(syncHeaderTranslate).observe(problemTab, { attributes: true, attributeFilter: ['style'] });
+    }
+    const tabs = document.querySelector('.tabs');
+    if (tabs) {
+      new MutationObserver(syncHeaderTranslate).observe(tabs, {
+        attributes: true,
+        subtree: true,
+        attributeFilter: ['class'],
+      });
+    }
+  }
+
   window.TranslateMode = Object.freeze({ onProblemChanged, handleMessage, onDisconnected });
 
   setupLanguageTranslator();
   setupTranslateBubble();
+  observeHeaderTranslate();
 })();
