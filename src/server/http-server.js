@@ -313,6 +313,44 @@ async function handleVideoRequest(request, response, requestUrl, library) {
   }
 }
 
+const PAGE_IMAGE_MIMES = new Map([
+  ['png', 'image/png'],
+  ['jpg', 'image/jpeg'],
+  ['jpeg', 'image/jpeg'],
+  ['webp', 'image/webp'],
+]);
+const MAX_PAGE_IMAGE_BYTES = 2 * 1024 * 1024;
+
+// 读取图片模式下某本电子书的页面截图（旧版/扫描版 PDF 没有文字层时交给视觉模型识别）。
+// 只允许从该书的 /api/ebooks/<id>/assets/ 下读取已保存的图片资源。
+function createPageImageLoader(library, ebookId) {
+  const prefix = `/api/ebooks/${ebookId}/assets/`;
+  const cache = new Map();
+  return (src) => {
+    const value = String(src || '').trim();
+    if (!value.startsWith(prefix)) return null;
+    const fileName = value.slice(prefix.length).split(/[?#]/)[0];
+    const dot = fileName.lastIndexOf('.');
+    const mime = dot > 0 ? PAGE_IMAGE_MIMES.get(fileName.slice(dot + 1).toLowerCase()) : null;
+    if (!mime) return null;
+    if (cache.has(fileName)) return cache.get(fileName);
+    let image = null;
+    try {
+      const filePath = library.assetFilePath(ebookId, fileName);
+      if (filePath && fs.existsSync(filePath)) {
+        const data = fs.readFileSync(filePath);
+        if (data.length > 0 && data.length <= MAX_PAGE_IMAGE_BYTES) {
+          image = { mime, data: data.toString('base64') };
+        }
+      }
+    } catch {
+      image = null;
+    }
+    cache.set(fileName, image);
+    return image;
+  };
+}
+
 async function handleStudyQuizRequest(request, response, requestUrl, options) {
   const sendJson = (statusCode, payload, extraHeaders) =>
     writeJson(response, statusCode, payload, extraHeaders, request.method === 'HEAD');
@@ -362,7 +400,9 @@ async function handleStudyQuizRequest(request, response, requestUrl, options) {
         return;
       }
       const book = options.ebookLibrary.get(id);
-      const material = extractEbookMaterial(book, body);
+      const material = extractEbookMaterial(book, body, {
+        loadPageImage: createPageImageLoader(options.ebookLibrary, id),
+      });
       prepared = { kind, title: book.meta?.title || '电子书', ...material };
     } else {
       const material = extractVideoMaterial(body);
