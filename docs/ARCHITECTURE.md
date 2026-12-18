@@ -51,7 +51,7 @@ ATT 有两种共享同一套服务端代码的运行形态。
 | `rich-text.js` | 题面 Markdown / LaTeX 渲染 |
 | `diagnostics.js` / `code-errors.js` | 编译/运行报错解析与编辑器行内标注 |
 | `syntax-highlight.js` / `autocomplete.js` | 语法高亮层与代码补全候选 |
-| `theme.js` | 主题切换、窗口透明度、自定义背景图片 |
+| `theme.js` | 主题切换、窗口透明度、自定义背景图片与面板不透明度 |
 | `settings.js` | 代码模板、LLM 接口配置、题库导入导出、进度重置 |
 | `stats.js` | 学习热力图、倒计时、欢迎页与统计页 |
 | `crawl.js` | 爬取保存目标、AI 造数据批量队列 |
@@ -130,7 +130,7 @@ ATT 有两种共享同一套服务端代码的运行形态。
 
 ### 主题、透明度与自定义背景
 
-`public/js/theme.js` 负责外观设置：`att-theme` 保存四套主题（写入 `body[data-theme]` 并设置 `colorScheme`），`att-window-opacity` 在桌面端经 `attDesktop.setOpacity` 调整主窗口与面板窗口透明度；自定义背景通过文件选择读入本机图片，经 canvas 缩放并压成 WebP/JPEG（上限约 3.2MB data URL）存入 `att-custom-bg`，遮罩深浅存入 `att-custom-bg-dim`，通过 `body.has-custom-bg` 与 `--custom-bg-image` / `--custom-bg-mask-alpha` 叠加在主题底色之上（浅色主题用白色遮罩基色 `--custom-bg-mask-rgb`），`themes.css` 中更高的选择器优先级保证浅色主题下也能覆盖默认底色。
+`public/js/theme.js` 负责外观设置：`att-theme` 保存四套主题（写入 `body[data-theme]` 并设置 `colorScheme`），`att-window-opacity` 在桌面端经 `attDesktop.setOpacity` 调整主窗口与面板窗口透明度；自定义背景通过文件选择读入本机图片，经 canvas 缩放并压成 WebP/JPEG（上限约 3.2MB data URL）存入 `att-custom-bg`，遮罩深浅存入 `att-custom-bg-dim`，通过 `body.has-custom-bg` 与 `--custom-bg-image` / `--custom-bg-mask-alpha` 叠加在主题底色之上（浅色主题用白色遮罩基色 `--custom-bg-mask-rgb`），`themes.css` 中更高的选择器优先级保证浅色主题下也能覆盖默认底色。`att-custom-bg-panel` 保存面板不透明度（默认 70，0–100），写入 `body` 的 `--panel-opacity` 百分比并在设置页显示滑块（仅在设置自定义背景后出现）；`themes.css` 在 `body.has-custom-bg` 下用 `color-mix(in srgb, var(--bg|--bg2|--tc-head-bg) var(--panel-opacity), transparent)` 覆盖代码编辑区（`.code-toolbar`、`.line-numbers`、`.editor-input-wrap`）与右侧样例 / 结果 / 提交面板及其卡片、文本框，让背景从这两块区域透出；浮窗态 `.results-panel.floated` 保持不透明。题面翻译控件位于 `.main-header` 的 `#headerTranslate`（由 `translate.js` 在 `renderProblemDescription` 时渲染、`updateTranslateControls` 更新按钮），`observeHeaderTranslate` 通过 MutationObserver 监听 `#problemTab` 的 `style` 与 `.tabs` 的 `active` 类，仅在「题目」页可见且有当前题目时显示。
 
 桌面窗口的最大化 / 还原由 `src/desktop/main.js` 的 `toggleMainWindowMaximize` 处理：最大化前记录窗口边界（`normalWindowBounds`），还原时调用 `unmaximize()` 并在透明度/无边框窗口未恢复原尺寸时用 `setBounds` 兜底，同时通过 `att:window-state` 推送状态同步标题栏按钮图标。
 

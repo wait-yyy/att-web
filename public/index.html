@@ -88,6 +88,7 @@
       <span class="title" id="mainTitle">选择题目开始训练</span>
       <span id="wsHint"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#terminal"></use></svg><span>先运行 start.bat 启动评测服务</span></span>
       <div class="badges" id="mainBadges"></div>
+      <div class="header-translate" id="headerTranslate" hidden></div>
       <button class="btn btn-ghost btn-sm" id="btnUpdateCheck" title="检查是否有新版本"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#refresh-cw"></use></svg><span class="btn-label">检查更新</span></button>
       <button class="btn btn-ghost btn-sm" id="btnUiLanguage" title="切换整个界面的语言"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#languages"></use></svg><span class="btn-label">界面语言</span></button>
       <button class="btn btn-ghost btn-sm" id="btnLanguageTranslator" title="打开语言翻译器（可翻译任意文本）"><svg class="ui-icon ui-icon--sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/vendor/lucide/sprite.svg#message-square-text"></use></svg><span class="btn-label">翻译器</span></button>
@@ -415,13 +416,20 @@
                 <span id="bgDimValue" style="color:var(--fg2);min-width:40px;text-align:right">45%</span>
               </div>
             </div>
+            <div class="settings-row" id="bgPanelRow" hidden>
+              <label>面板不透明度</label>
+              <div style="display:flex;align-items:center;gap:10px;width:320px">
+                <input type="range" id="bgPanelSlider" min="0" max="100" step="1" value="70" style="flex:1">
+                <span id="bgPanelValue" style="color:var(--fg2);min-width:40px;text-align:right">70%</span>
+              </div>
+            </div>
             <div class="settings-row">
               <label></label>
               <div style="display:flex;gap:8px">
                 <button class="btn btn-ghost btn-sm" id="btnOpacityReset" type="button" title="恢复默认主题、背景与 100% 不透明">恢复默认</button>
               </div>
             </div>
-            <p style="margin:4px 0 0;color:var(--fg3);font-size:12px;line-height:1.6">透明度滑块调节整个窗口（含标题栏）的透明程度，100% 为完全不透明（纯黑底色）。主题切换即时生效并自动保存。自定义背景支持本机图片（自动压缩保存在本机浏览器），可调节遮罩深浅保证文字清晰。</p>
+            <p style="margin:4px 0 0;color:var(--fg3);font-size:12px;line-height:1.6">透明度滑块调节整个窗口（含标题栏）的透明程度，100% 为完全不透明（纯黑底色）。主题切换即时生效并自动保存。自定义背景支持本机图片（自动压缩保存在本机浏览器），可调节遮罩深浅保证文字清晰；面板不透明度控制代码编辑区与右侧样例 / 结果面板的透明程度，0% 完全透出背景、100% 完全不透明。</p>
           </div>
           <div class="settings-section">
             <h3>评测服务</h3>

@@ -11,9 +11,11 @@
   const OPACITY_KEY = 'att-window-opacity';
   const BG_KEY = 'att-custom-bg';
   const BG_DIM_KEY = 'att-custom-bg-dim';
+  const BG_PANEL_KEY = 'att-custom-bg-panel';
   const DEFAULT_THEME = 'deep-black';
   const DEFAULT_OPACITY = 1.0;
   const DEFAULT_BG_DIM = 45;
+  const DEFAULT_BG_PANEL = 70;
   const MAX_BG_DATAURL_LENGTH = 3.2 * 1024 * 1024;
   const THEMES = ['deep-black', 'midnight', 'graphite', 'light'];
 
@@ -123,6 +125,23 @@
     return Math.max(0, Math.min(85, Math.round(num)));
   }
 
+  function normalizePanelOpacity(value) {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return DEFAULT_BG_PANEL;
+    return Math.max(0, Math.min(100, Math.round(num)));
+  }
+
+  // 面板不透明度：控制代码编辑区与右侧样例 / 结果面板，0% 完全透出背景，100% 完全不透明
+  function applyPanelOpacity(value) {
+    const percent = normalizePanelOpacity(value);
+    storageSet(BG_PANEL_KEY, String(percent));
+    document.body.style.setProperty('--panel-opacity', `${percent}%`);
+    const slider = document.getElementById('bgPanelSlider');
+    if (slider) slider.value = String(percent);
+    const label = document.getElementById('bgPanelValue');
+    if (label) label.textContent = `${percent}%`;
+  }
+
   function applyBackground(dataUrl, dim) {
     const safeUrl = typeof dataUrl === 'string' && /^data:image\//i.test(dataUrl) ? dataUrl : '';
     const alpha = normalizeDim(dim);
@@ -133,6 +152,8 @@
     if (label) label.textContent = `${alpha}%`;
     const row = document.getElementById('bgDimRow');
     if (row) row.hidden = !safeUrl;
+    const panelRow = document.getElementById('bgPanelRow');
+    if (panelRow) panelRow.hidden = !safeUrl;
     const status = document.getElementById('bgImageStatus');
     const clearBtn = document.getElementById('btnBgImageClear');
     if (clearBtn) clearBtn.disabled = !safeUrl;
@@ -251,6 +272,8 @@
   function restoreBackground() {
     const saved = storageGet(BG_KEY) || '';
     const dim = storageGet(BG_DIM_KEY);
+    const panel = storageGet(BG_PANEL_KEY);
+    applyPanelOpacity(panel === null ? DEFAULT_BG_PANEL : panel);
     applyBackground(saved, dim === null ? DEFAULT_BG_DIM : dim);
   }
 
@@ -270,6 +293,7 @@
     const bgPick = document.getElementById('btnBgImagePick');
     const bgClear = document.getElementById('btnBgImageClear');
     const bgDimSlider = document.getElementById('bgDimSlider');
+    const bgPanelSlider = document.getElementById('bgPanelSlider');
 
     if (select) {
       select.addEventListener('change', () => applyTheme(select.value));
@@ -306,10 +330,14 @@
         applyBackground(currentBackground, bgDimSlider.value);
       });
     }
+    if (bgPanelSlider) {
+      bgPanelSlider.addEventListener('input', () => applyPanelOpacity(bgPanelSlider.value));
+    }
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
         applyTheme(DEFAULT_THEME);
         applyOpacity(DEFAULT_OPACITY);
+        applyPanelOpacity(DEFAULT_BG_PANEL);
         applyBackground('', DEFAULT_BG_DIM);
       });
     }
@@ -323,6 +351,7 @@
     apply: applyTheme,
     isLight: () => (storageGet(THEME_KEY) || DEFAULT_THEME) === 'light',
     applyBackground,
+    setPanelOpacity: applyPanelOpacity,
     getBackground: () => currentBackground,
   };
 
